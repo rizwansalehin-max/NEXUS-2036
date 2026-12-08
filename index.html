@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e13">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="PROJECT NEXUS 2035+ — personal development dashboard, research notebook and strategic roadmap.">
+<title>NEXUS 2035+ — Personal Development &amp; Research System</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --bg:#0a0e13;
+  --bg-2:#0e141c;
+  --panel:#111923;
+  --panel-2:#16202c;
+  --border:#1f2b3a;
+  --border-strong:#2c3d52;
+  --text:#e7eef6;
+  --muted:#8fa2b8;
+  --accent:#3ddc97;
+  --accent-2:#4aa8ff;
+  --accent-3:#a78bfa;
+  --danger:#ff6b6b;
+  --warn:#ffc861;
+  --ok:#3ddc97;
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow:0 10px 30px rgba(0,0,0,.4);
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+[data-theme="light"]{
+  --bg:#f2f6fa;
+  --bg-2:#e9eff6;
+  --panel:#ffffff;
+  --panel-2:#f5f9fd;
+  --border:#dbe4ee;
+  --border-strong:#c2d1e1;
+  --text:#0f1822;
+  --muted:#5b6c80;
+  --accent:#0f9d6c;
+  --accent-2:#1668d6;
+  --accent-3:#6d4df0;
+  --danger:#d64545;
+  --warn:#a86c12;
+  --ok:#0f9d6c;
+  --shadow:0 8px 24px rgba(20,40,70,.10);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.55;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  transition:background .18s ease,color .18s ease;
+}
+h1,h2,h3,h4{margin:0;line-height:1.25;font-weight:650;letter-spacing:-.01em}
+h1{font-size:clamp(21px,2.3vw,29px)}
+h2{font-size:18px}
+h3{font-size:15.5px}
+p{margin:0 0 10px}
+a{color:var(--accent-2)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px}
+::selection{background:var(--accent-2);color:#fff}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+
+.sidebar{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:14px;padding:18px 13px 20px;
+  z-index:60;
+}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 6px 12px;border-bottom:1px solid var(--border)}
+.brand-mark{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;
+  display:grid;place-items:center;font-weight:800;font-size:18px;color:#04140d;
+  background:linear-gradient(140deg,var(--accent),var(--accent-2));
+  box-shadow:0 4px 14px rgba(61,220,151,.28);
+}
+[data-theme="light"] .brand-mark{color:#fff}
+.brand-name{font-weight:750;font-size:14.5px;letter-spacing:.04em}
+.brand-tag{font-size:10.5px;color:var(--muted);line-height:1.35;letter-spacing:.02em;text-transform:uppercase}
+
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:transparent;border:1px solid transparent;color:var(--muted);
+  padding:8px 10px;border-radius:10px;font-size:13.7px;cursor:pointer;
+  transition:background .14s,color .14s,border-color .14s;
+}
+.nav-btn:hover{background:var(--panel-2);color:var(--text)}
+.nav-btn.active{
+  background:var(--panel-2);color:var(--text);border-color:var(--border-strong);
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+.nav-ico{width:18px;text-align:center;opacity:.85;font-size:13px}
+
+.sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
+.storage-note{font-size:11px;color:var(--muted);line-height:1.4;padding:0 4px}
+
+.main{padding:26px 30px 90px;max-width:1240px;width:100%;min-width:0}
+.mobile-bar{display:none}
+
+.scrim{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .18s;z-index:55;
+}
+body.nav-open .scrim{opacity:1;pointer-events:auto}
+
+@media (max-width:940px){
+  .app{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;top:0;left:0;bottom:0;width:286px;height:100dvh;
+    transform:translateX(-102%);transition:transform .2s ease;box-shadow:var(--shadow);
+  }
+  body.nav-open .sidebar{transform:none}
+  .mobile-bar{
+    display:flex;align-items:center;gap:12px;
+    position:sticky;top:0;z-index:50;
+    padding:10px 14px;margin:-26px -30px 18px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .mb-title{font-weight:700;font-size:13.5px;letter-spacing:.05em}
+  .main{padding:18px 16px 90px}
+}
+@media (max-width:940px) and (min-width:0){
+  .mobile-bar{margin:-18px -16px 16px}
+}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.page-head{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;
+  margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);
+}
+.page-head .sub{color:var(--muted);font-size:13.5px;margin:5px 0 0;max-width:70ch}
+.page-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;
+}
+.card + .card{margin-top:14px}
+.card-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:15px;font-weight:700;letter-spacing:.01em}
+
+.grid{display:grid;gap:14px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row-end{margin-left:auto}
+
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--panel-2);color:var(--text);
+  border:1px solid var(--border-strong);border-radius:10px;
+  padding:8px 13px;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background .14s,border-color .14s,transform .06s;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--border);border-color:var(--border-strong)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#04140d}
+[data-theme="light"] .btn.primary{color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--border))}
+.btn.danger:hover{background:color-mix(in srgb,var(--danger) 14%,transparent)}
+.btn.small{padding:5px 9px;font-size:12.3px;border-radius:8px}
+.btn.ghost{background:transparent;border-color:var(--border)}
+.icon-btn{
+  display:inline-grid;place-items:center;width:34px;height:34px;
+  background:var(--panel-2);border:1px solid var(--border-strong);
+  border-radius:9px;color:var(--text);cursor:pointer;font-size:14px;
+}
+.icon-btn:hover{background:var(--border)}
+
+input,select,textarea{
+  font:inherit;font-size:13.8px;color:var(--text);
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:9px;padding:8px 11px;width:100%;
+  transition:border-color .14s;
+}
+input:hover,select:hover,textarea:hover{border-color:var(--border-strong)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-2);outline:none}
+textarea{resize:vertical;min-height:74px;line-height:1.5}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+
+.fld{display:block;margin-bottom:12px}
+.fld > span{
+  display:block;font-size:11px;color:var(--muted);margin-bottom:5px;
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
+.fld-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.fld-row{grid-template-columns:1fr}}
+
+.bar{height:8px;border-radius:99px;background:var(--bg-2);overflow:hidden;border:1px solid var(--border)}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .3s ease}
+.bar.thin{height:6px}
+
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;
+  background:var(--panel-2);border:1px solid var(--border-strong);color:var(--muted);
+}
+.chip.accent{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+.chip.blue{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,var(--border))}
+.chip.violet{color:var(--accent-3);border-color:color-mix(in srgb,var(--accent-3) 40%,var(--border))}
+.chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--border))}
+.chip.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--border))}
+
+.stat{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 15px;display:flex;flex-direction:column;gap:4px;min-width:0;
+}
+.stat-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.stat-value{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15}
+.stat-hint{font-size:11.5px;color:var(--muted)}
+
+.empty{
+  text-align:center;padding:34px 18px;color:var(--muted);
+  border:1px dashed var(--border-strong);border-radius:var(--radius);
+  background:var(--panel-2);font-size:13.5px;
+}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.nowrap{white-space:nowrap}
+
+.item{
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--panel-2);padding:12px 13px;
+}
+.item + .item{margin-top:8px}
+.item-top{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-start}
+.item-title{font-weight:650;font-size:14px;word-break:break-word}
+.item-actions{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+
+.check{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  font-size:13.8px;line-height:1.45;
+}
+.check input{width:17px;height:17px;flex:0 0 17px;accent-color:var(--accent);cursor:pointer;padding:0;margin:0}
+.check.done > span{text-decoration:line-through;color:var(--muted)}
+
+.list-plain{list-style:none;margin:0;padding:0}
+.list-plain li{
+  padding:7px 0;border-bottom:1px dashed var(--border);font-size:13.5px;
+  display:flex;gap:9px;align-items:flex-start;
+}
+.list-plain li:last-child{border-bottom:0}
+.list-plain li::before{content:"▸";color:var(--accent);flex:0 0 auto;font-size:12px;line-height:1.7}
+
+.notice{
+  border-left:3px solid var(--warn);
+  background:color-mix(in srgb,var(--warn) 10%,var(--panel));
+  padding:11px 14px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  font-size:13px;color:var(--text);line-height:1.5;
+}
+.notice.info{border-left-color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 10%,var(--panel))}
+.notice.danger{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--panel))}
+
+/* Charts */
+.chart{display:flex;align-items:flex-end;gap:5px;height:132px;padding-top:8px}
+.chart-col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;height:100%}
+.chart-bar-wrap{flex:1 1 auto;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.chart-bar{width:70%;max-width:26px;min-height:2px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--accent),var(--accent-2));transition:height .3s}
+.chart-lbl{font-size:10px;color:var(--muted);white-space:nowrap}
+
+/* Modal */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.62);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:24px 16px;z-index:200;overflow-y:auto;
+  animation:fade .14s ease;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--panel);border:1px solid var(--border-strong);
+  border-radius:16px;max-width:720px;width:100%;
+  padding:20px 22px;box-shadow:var(--shadow);
+  margin:auto 0;
+}
+.modal-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.modal-head h2{font-size:17px;flex:1}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* Toasts */
+#toasts{position:fixed;right:16px;bottom:16px;z-index:400;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:var(--panel);border:1px solid var(--border-strong);
+  border-left:3px solid var(--accent);
+  padding:10px 15px;border-radius:10px;box-shadow:var(--shadow);
+  font-size:13.2px;max-width:330px;animation:slideIn .2s ease;
+}
+.toast.err{border-left-color:var(--danger)}
+.toast.out{opacity:0;transform:translateY(6px);transition:opacity .28s,transform .28s}
+@keyframes slideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+
+/* Research detail */
+.research-detail h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 5px}
+.research-detail h3:first-child{margin-top:0}
+.research-detail p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14px}
+
+/* Print */
+#printArea{display:none}
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .sidebar,.mobile-bar,.scrim,#toasts,.no-print,.page-actions{display:none!important}
+  .app{display:block!important}
+  .main{padding:0!important;max-width:none!important}
+  body.printing-mode .app{display:none!important}
+  body.printing-mode #printArea{display:block!important;padding:0}
+  .card{border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;break-inside:avoid}
+  .print-doc{font-family:Georgia,"Times New Roman",serif;color:#000;line-height:1.6}
+  .print-doc h1{font-size:22pt;margin-bottom:4pt}
+  .print-doc .print-meta{color:#555;font-size:10pt;margin-bottom:16pt;border-bottom:1px solid #999;padding-bottom:8pt}
+  .print-doc h3{font-size:10.5pt;text-transform:uppercase;letter-spacing:.06em;color:#333;margin:16pt 0 4pt}
+  .print-doc p{white-space:pre-wrap;margin:0;font-size:11.5pt}
+  .print-doc .print-foot{margin-top:26pt;border-top:1px solid #999;padding-top:8pt;font-size:9pt;color:#666}
+}
+</style>
+</head>
+<body>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">N</div>
+      <div>
+        <div class="brand-name">NEXUS 2035+</div>
+        <div class="brand-tag">Building the foundations of a new civilization</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <button class="btn ghost small" data-action="toggle-theme" type="button">◐ Toggle theme</button>
+      <div class="storage-note">
+        Data lives in this browser only. Export a backup from <strong>Settings &amp; Backup</strong>.
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="mobile-bar no-print">
+      <button class="icon-btn" data-action="toggle-nav" aria-label="Open navigation" type="button">☰</button>
+      <span class="mb-title">NEXUS 2035+</span>
+      <button class="icon-btn row-end" data-action="toggle-theme" aria-label="Toggle theme" type="button">◐</button>
+    </div>
+    <div id="view" tabindex="-1"></div>
+  </main>
+</div>
+
+<div id="printArea"></div>
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+"use strict";
+/* ============================================================================
+   PROJECT NEXUS 2035+  —  single-file personal development & research system
+   Vanilla JS. No dependencies. localStorage persistence.
+   ============================================================================ */
+
+const STORAGE_KEY = "nexus2035.v1";
+
+/* ---------------------------------------------------------------- constants */
+const NAV = [
+  ["dashboard", "Dashboard", "◈"],
+  ["profile", "My Profile", "◉"],
+  ["pillars", "Five Pillars", "▤"],
+  ["roadmap", "Strategic Roadmap", "⌁"],
+  ["missions", "Daily Missions", "✓"],
+  ["research", "Research Notebook", "✎"],
+  ["journal", "Progress Journal", "▦"],
+  ["reviews", "Progress Reviews", "⟳"],
+  ["finance", "Financial Independence", "◆"],
+  ["projects", "Projects & Portfolio", "▣"],
+  ["updates", "Technology Updates", "✧"],
+  ["settings", "Settings & Backup", "⚙"]
+];
+
+const CATEGORIES = ["Academic","Mathematics","Physics","Chemistry","ICT","Programming","AI & ML","Research","Leadership","Finance","Language","Health","Other"];
+const RESEARCH_CATEGORIES = ["Space","Energy","AI","Physics","Chemistry","Robotics","Biology","Materials","Mathematics","Other"];
+const RESEARCH_TYPES = ["Established fact","Personal assumption","Hypothesis","Unverified idea","Open question"];
+const PRIORITIES = ["Low","Medium","High","Critical"];
+
+const PHASES = [
+  "Phase 1 — Foundation (2026–2028)",
+  "Phase 2 — HSC & Admission (2028–2030)",
+  "Phase 3 — University & Independence",
+  "Phase 4 — Advanced Research & Innovation",
+  "Phase 5 — Long-Term Civilization Contribution"
+];
+
+const MISSION_CATS = ["Academic","Mathematics","Physics","Chemistry","Programming","AI & ML","Research","Leadership","Finance","Language","Health","Other"];
+
+/* ---------------------------------------------------------------- helpers */
+function uid(){
+  return "id_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+}
+function esc(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function pad2(n){ return String(n).padStart(2,"0"); }
+function isoOf(d){ return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function addDays(iso, n){
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return isoOf(d);
+}
+function fmtDate(iso){
+  if(!iso) return "—";
+  const d = new Date(iso + "T00:00:00");
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+}
+function num(v){ const n = Number(v); return isFinite(n) ? n : 0; }
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function pct(a, b){ return b > 0 ? Math.round((a / b) * 100) : 0; }
+
+/* ---------------------------------------------------------------- defaults */
+const PILLAR_SEED = [
+  {
+    key:"academic", code:"01", title:"Academic Excellence",
+    desc:"Build a rigorous, honest academic foundation — from SSC and HSC through university, scholarships and postgraduate study. Academic excellence is the base layer that makes advanced research possible later.",
+    objectives:[
+      "Understand core subjects deeply rather than memorising for exams.",
+      "Prepare systematically and honestly for SSC, HSC and university admission.",
+      "Target scholarships and international study opportunities through consistent results.",
+      "Develop the study discipline required for a bachelor's, master's and eventually a PhD."
+    ],
+    milestones:["SSC preparation","HSC preparation","University admission","Bachelor's degree","Scholarships","Master's degree","PhD"]
+  },
+  {
+    key:"science", code:"02", title:"Scientific & Mathematical Thinking",
+    desc:"Mathematics and the physical sciences are the language in which reality is described. This pillar builds reasoning ability, problem-solving stamina and the fundamentals of real research.",
+    objectives:[
+      "Build strong mathematical foundations in algebra, calculus and analysis.",
+      "Understand physics and chemistry conceptually, not just procedurally.",
+      "Practice scientific reasoning: hypothesis, evidence, falsification.",
+      "Learn how real research is designed, documented and reviewed."
+    ],
+    milestones:["Mathematics","Physics","Chemistry","Scientific reasoning","Problem-solving","Research fundamentals"]
+  },
+  {
+    key:"tech", code:"03", title:"Technology & Engineering",
+    desc:"Turn ideas into working systems. Programming is the modern instrument of engineering; AI, robotics, energy and space technology are the domains where that instrument matters most.",
+    objectives:[
+      "Become fluent in Python and general programming practice.",
+      "Learn software engineering: version control, testing, structure.",
+      "Study artificial intelligence and machine learning fundamentals.",
+      "Explore robotics, energy technology and space technology as long-term directions."
+    ],
+    milestones:["Python","Programming","Software engineering","Artificial intelligence","Machine learning","Robotics","Energy technology","Space technology"]
+  },
+  {
+    key:"leadership", code:"04", title:"Leadership & Financial Independence",
+    desc:"Technical skill alone does not build institutions. This pillar develops communication, judgement, teamwork and the financial literacy required to fund and sustain long-term work.",
+    objectives:[
+      "Communicate clearly in writing and in speech.",
+      "Practise leadership and teamwork in real group settings.",
+      "Build decision-making habits grounded in evidence and trade-offs.",
+      "Learn financial literacy and reach personal financial independence."
+    ],
+    milestones:["Communication","Leadership","Teamwork","Decision-making","Entrepreneurship","Financial literacy","Personal financial independence"]
+  },
+  {
+    key:"research", code:"05", title:"Research & Civilization Vision",
+    desc:"The long horizon. Independent research, original ideas and a serious engagement with the large questions of civilization: energy, intelligence, space and sustainability.",
+    objectives:[
+      "Maintain a disciplined research notebook as a permanent habit.",
+      "Develop independent, original questions and ideas.",
+      "Build and document real scientific and engineering projects.",
+      "Study how research organizations and institutions are built."
+    ],
+    milestones:["Research notebook","Independent ideas","Scientific projects","Innovation","Research organizations","Advanced civilization concepts"]
+  }
+];
+
+function roadmapSeed(){
+  return [
+    {
+      phase:"Phase 1", title:"Foundation", period:"2026–2028",
+      notes:"Build the base: school academics plus a small, sustainable personal-development habit. Consistency matters far more than volume here.",
+      items:["SSC preparation","Mathematics and Physics foundations","Chemistry and ICT","Python fundamentals","English vocabulary and reading","Scientific thinking","Small practical projects","Research notebook habit"]
+    },
+    {
+      phase:"Phase 2", title:"HSC & Admission", period:"2028–2030",
+      notes:"Academic pressure may leave very limited personal development time during this phase. Protecting academic performance is the priority; technical learning continues only where it can be sustained without harming results.",
+      items:["HSC academic excellence","University admission preparation","Maintain technical knowledge where possible","Protect academic performance","Explore scholarships and future opportunities"]
+    },
+    {
+      phase:"Phase 3", title:"University & Independence", period:"2030–2034",
+      notes:"Transition into independent study, real projects and the beginning of financial independence.",
+      items:["Engineering / science education","Software and hardware foundations as relevant","Practical projects","Internships","Research experience","Financial independence","Leadership development","International opportunities"]
+    },
+    {
+      phase:"Phase 4", title:"Advanced Research & Innovation", period:"2034–2040",
+      notes:"Specialisation, original contribution and institution building.",
+      items:["Specialized research","AI and scientific computing","Energy and space technologies","Interdisciplinary collaboration","Entrepreneurship","Research institution development"]
+    },
+    {
+      phase:"Phase 5", title:"Long-Term Civilization Contribution", period:"2040 and beyond",
+      notes:"2035 is a milestone, not a deadline. The project is designed to continue for decades.",
+      items:["Sustainable energy","Advanced AI","Space infrastructure","Robotics","Advanced materials","Environmental sustainability","Human-centered technology"]
+    }
+  ];
+}
+
+function seedResearch(){
+  const now = new Date().toISOString();
+  return [{
+    id: "seed_research_sbsp",
+    title: "Space-Based Solar Power: A Viable Long-Term Energy Option?",
+    category: "Space",
+    type: "Hypothesis",
+    date: todayISO(),
+    question: "Could orbital solar power satellites deliver continuous, large-scale clean energy to Earth more effectively than ground-based solar farms?",
+    knowledge: "Ground-based solar is limited by night, weather, atmospheric absorption, latitude and seasonal variation. Space-based solar power (SBSP) would place collectors in orbit where sunlight is continuous and roughly an order of magnitude more intense than at the surface. The energy would then be transmitted to Earth by microwave or laser beam to a receiving rectenna. SBSP has been studied seriously since the 1970s, including major NASA and JAXA assessments.\n\nEstablished facts:\n- Solar irradiance in orbit is roughly 1361 W/m² (solar constant), versus roughly 1000 W/m² at the surface under ideal conditions.\n- Microwireless power transmission has been demonstrated at small scale.\n- Launch cost is the dominant historical barrier.",
+    reasoning: "The core argument for SBSP is not efficiency — it is availability. A ground solar farm in a monsoon climate might produce at 15–20% capacity factor. An orbital system could in principle produce at 90%+ capacity factor, with no need for seasonal storage. If the cost of getting mass to orbit continues to fall, the economics shift: the expensive part of SBSP is not the physics, it is the launch mass of the structure and the scale of the rectenna. So the right question is not 'is SBSP possible' but 'at what launch cost per kilogram does SBSP become competitive with ground solar plus storage?'",
+    hypothesis: "SBSP becomes economically competitive with ground solar plus long-duration storage once launch costs fall below roughly one to two hundred dollars per kilogram AND the specific power (watts per kilogram) of the orbital structure improves substantially. Until both conditions hold, ground solar plus storage will dominate. My working hypothesis is that SBSP will first appear as a niche supplier for specific military or remote applications before any grid-scale deployment.",
+    challenges: "Limitations I can identify:\n1. Launch mass — the structure must be enormous to deliver useful power.\n2. Wireless transmission efficiency — end-to-end efficiency may be 10–25%.\n3. Beam safety and regulatory questions, including international spectrum and orbital allocation.\n4. Orbital debris and maintenance.\n5. The rectenna requires a very large land area at the receiving site.\n6. I do not yet know how to properly model the full system cost.",
+    evidence: "Sources to verify carefully before drawing conclusions:\n- NASA / DOE SBSP concept studies (1970s and later).\n- JAXA SSPS programme publications.\n- Recent peer-reviewed work on microwave power transmission.\n- Current published launch prices (e.g. SpaceX, other operators) — note that quoted prices vary widely and should be checked at the source.\n\nNOTE: Nothing here is a scientific discovery. This entry records reasoning and an untested hypothesis.",
+    nextStep: "Next step: build a simple quantitative spreadsheet model comparing a 1 GW ground solar farm with 12 hours of battery storage against a hypothetical 1 GW SBSP system, parameterised by launch cost and structure specific power. Then identify at what parameter values the two break even.",
+    reflection: "Writing this down forced me to notice that I was attracted to SBSP partly for its aesthetic grandeur rather than its numbers. The honest conclusion so far is that this is a legitimate open question, not a settled answer, and that the launch-cost sensitivity is the crux. I should treat my own enthusiasm as a bias to correct for.",
+    createdAt: now
+  }];
+}
+
+function seedState(){
+  const now = new Date().toISOString();
+  return {
+    meta: { version: 1, createdAt: now, updatedAt: now },
+    settings: { theme: "dark" },
+    profile: {
+      name: "",
+      tagline: "Building the foundations of a new civilization.",
+      vision: "Contribute to an advanced, sustainable, AI-enabled civilization where science, technology and human intelligence work together to expand humanity's possibilities.",
+      startDate: todayISO(),
+      dailyTarget: 80,
+      phase: PHASES[0]
+    },
+    pillars: PILLAR_SEED.map(p => ({
+      key: p.key,
+      code: p.code,
+      title: p.title,
+      desc: p.desc,
+      objectives: p.objectives.slice(),
+      status: "Not started",
+      notes: "",
+      milestones: p.milestones.map(t => ({ id: uid(), text: t, done: false }))
+    })),
+    roadmap: roadmapSeed().map(ph => ({
+      id: uid(),
+      phase: ph.phase,
+      title: ph.title,
+      period: ph.period,
+      notes: ph.notes,
+      items: ph.items.map(t => ({ id: uid(), text: t, done: false }))
+    })),
+    missions: [],
+    research: seedResearch(),
+    journal: [],
+    reviews: [],
+    finance: { goals: [], skills: [], ideas: [], scholarships: [], career: [], notes: "" },
+    projects: [],
+    updates: []
+  };
+}
+
+function migrate(obj){
+  const base = seedState();
+  const s = Object.assign({}, base, obj || {});
+  s.meta = Object.assign({}, base.meta, obj && obj.meta || {});
+  s.settings = Object.assign({}, base.settings, obj && obj.settings || {});
+  s.profile = Object.assign({}, base.profile, obj && obj.profile || {});
+  s.finance = Object.assign({}, base.finance, obj && obj.finance || {});
+  if(!Array.isArray(s.finance.goals)) s.finance.goals = [];
+  if(!Array.isArray(s.finance.skills)) s.finance.skills = [];
+  if(!Array.isArray(s.finance.ideas)) s.finance.ideas = [];
+  if(!Array.isArray(s.finance.scholarships)) s.finance.scholarships = [];
+  if(!Array.isArray(s.finance.career)) s.finance.career = [];
+  if(typeof s.finance.notes !== "string") s.finance.notes = "";
+  if(!Array.isArray(s.pillars) || !s.pillars.length) s.pillars = base.pillars;
+  ["roadmap","missions","research","journal","reviews","projects","updates"].forEach(k => {
+    if(!Array.isArray(s[k])) s[k] = base[k];
+  });
+  s.pillars.forEach(p => {
+    if(!Array.isArray(p.milestones)) p.milestones = [];
+    if(!Array.isArray(p.objectives)) p.objectives = [];
+    if(typeof p.notes !== "string") p.notes = "";
+    if(typeof p.status !== "string") p.status = "Not started";
+  });
+  s.roadmap.forEach(ph => {
+    if(!Array.isArray(ph.items)) ph.items = [];
+    if(!ph.id) ph.id = uid();
+  });
+  return s;
+}
+
+/* ---------------------------------------------------------------- state io */
+let state;
+const ui = {
+  missionFilter: { from:"", to:"", category:"all", status:"all", q:"" },
+  researchFilter: { category:"all", type:"all", q:"", sort:"new" },
+  journalFilter: { from:"", to:"", q:"" },
+  reviewType: "weekly"
+};
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return seedState();
+    return migrate(JSON.parse(raw));
+  }catch(err){
+    console.warn("Load failed, starting fresh:", err);
+    return seedState();
+  }
+}
+function save(){
+  state.meta.updatedAt = new Date().toISOString();
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(err){
+    toast("Could not save — browser storage may be full or blocked.", "err");
+  }
+}
+
+/* ---------------------------------------------------------------- toasts */
+function toast(msg, type){
+  const box = document.getElementById("toasts");
+  const t = document.createElement("div");
+  t.className = "toast" + (type === "err" ? " err" : "");
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(() => {
+    t.classList.add("out");
+    setTimeout(() => t.remove(), 320);
+  }, 2800);
+}
+
+/* ============================================================================
+   DERIVED METRICS  (never fabricated — always computed from stored data)
+   ============================================================================ */
+function overallProgress(){
+  let total = 0, done = 0;
+  state.pillars.forEach(p => p.milestones.forEach(m => { total++; if(m.done) done++; }));
+  state.roadmap.forEach(ph => ph.items.forEach(i => { total++; if(i.done) done++; }));
+  state.projects.forEach(pr => (pr.milestones || []).forEach(m => { total++; if(m.done) done++; }));
+  return { total, done, pct: pct(done, total) };
+}
+
+function windowProgress(days){
+  const end = todayISO();
+  const start = addDays(end, -(days - 1));
+  const inRange = state.missions.filter(m => m.date >= start && m.date <= end);
+  const done = inRange.filter(m => m.done).length;
+  const minutes = inRange.reduce((a, m) => a + (m.done ? num(m.actMin) || num(m.estMin) : 0), 0);
+  return { total: inRange.length, done, pct: pct(done, inRange.length), minutes };
+}
+
+function learningStreak(){
+  const set = new Set();
+  state.missions.forEach(m => { if(m.done && m.date) set.add(m.date); });
+  state.journal.forEach(j => { if(j.date) set.add(j.date); });
+  state.research.forEach(r => { if(r.date) set.add(r.date); });
+  let d = todayISO();
+  if(!set.has(d)) d = addDays(d, -1);
+  let n = 0;
+  while(set.has(d)){ n++; d = addDays(d, -1); }
+  return n;
+}
+
+function recentActivity(n){
+  const a = [];
+  state.missions.forEach(m => {
+    a.push({ ts: m.createdAt || (m.date + "T00:00:00"), icon:"✓", text:"Mission created — " + m.title, meta:"Daily Missions" });
+    if(m.done && m.completedAt) a.push({ ts: m.completedAt, icon:"★", text:"Mission completed — " + m.title, meta:"Daily Missions" });
+  });
+  state.research.forEach(r => a.push({ ts: r.createdAt || (r.date + "T00:00:00"), icon:"✎", text:"Research entry — " + r.title, meta:"Research Notebook" }));
+  state.journal.forEach(j => a.push({ ts: j.createdAt || (j.date + "T00:00:00"), icon:"▦", text:"Journal entry — " + fmtDate(j.date), meta:"Progress Journal" }));
+  state.projects.forEach(p => a.push({ ts: p.createdAt || ((p.start || todayISO()) + "T00:00:00"), icon:"▣", text:"Project — " + p.title, meta:"Projects" }));
+  state.reviews.forEach(r => a.push({ ts: r.createdAt || ((r.date || todayISO()) + "T00:00:00"), icon:"⟳", text: cap(r.type) + " review — " + (r.period || ""), meta:"Reviews" }));
+  state.updates.forEach(u => a.push({ ts: u.createdAt || ((u.date || todayISO()) + "T00:00:00"), icon:"✧", text:"Update logged — " + u.headline, meta:"Technology Updates" }));
+  a.sort((x, y) => String(y.ts).localeCompare(String(x.ts)));
+  return a.slice(0, n || 8);
+}
+function cap(s){ s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ============================================================================
+   SMALL RENDER HELPERS
+   ============================================================================ */
+function pageHead(title, sub, actions){
+  return '<header class="page-head">' +
+    '<div><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div>' +
+    '<div class="page-actions">' + (actions || '') + '</div>' +
+    '</header>';
+}
+function statTile(label, value, hint){
+  return '<div class="stat"><div class="stat-label">' + esc(label) + '</div>' +
+    '<div class="stat-value">' + value + '</div>' +
+    (hint ? '<div class="stat-hint">' + esc(hint) + '</div>' : '') + '</div>';
+}
+function bar(pctVal, thin){
+  const p = clamp(Math.round(pctVal), 0, 100);
+  return '<div class="bar' + (thin ? ' thin' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div>';
+}
+function emptyState(msg){
+  return '<div class="empty">' + esc(msg) + '</div>';
+}
+function fText(label, name, value, placeholder, required){
+  return '<label class="fld"><span>' + esc(label) + '</span><input type="text" name="' + name + '" value="' + esc(value || "") +
+    '" placeholder="' + esc(placeholder || "") + '"' + (required ? " required" : "") + '></label>';
+}
+function fTextarea(label, name, value, rows){
+  return '<label class="fld"><span>' + esc(label) + '</span><textarea name="' + name + '" rows="' + (rows || 4) + '">' + esc(value || "") + '</textarea></label>';
+}
+function fNumber(label, name, value, min, max, placeholder){
+  return '<label class="fld"><span>' + esc(label) + '</span><input type="number" name="' + name + '" value="' + esc(value === undefined || value === null ? "" : value) +
+    '" min="' + (min === undefined ? 0 : min) + '"' + (max !== undefined ? ' max="' + max + '"' : "") +
+    ' placeholder="' + esc(placeholder || "") + '"></label>';
+}
+function fDate(label, name, value){
+  return '<label class="fld"><span>' + esc(label) + '</span><input type="date" name="' + name + '" value="' + esc(value || "") + '"></label>';
+}
+function fSelect(label, name, value, options){
+  const opts = options.map(function(o){
+    const v = Array.isArray(o) ? o[0] : o;
+    const t = Array.isArray(o) ? o[1] : o;
+    return '<option value="' + esc(v) + '"' + (String(v) === String(value) ? " selected" : "") + '>' + esc(t) + '</option>';
+  }).join("");
+  return '<label class="fld"><span>' + esc(label) + '</span><select name="' + name + '">' + opts + '</select></label>';
+}
+
+/* ============================================================================
+   MODAL SYSTEM
+   ============================================================================ */
+let modalOpen = false;
+function openModal(title, bodyHTML, onSubmit, submitLabel){
+  closeModal();
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.id = "modalBackdrop";
+  backdrop.innerHTML =
+    '<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<div class="modal-head"><h2>' + esc(title) + '</h2>' +
+        '<button class="icon-btn" type="button" data-action="modal-close" aria-label="Close dialog">✕</button>' +
+      '</div>' +
+      '<form id="modalForm" novalidate>' + bodyHTML +
+        '<div class="modal-foot">' +
+          '<button type="button" class="btn" data-action="modal-close">Cancel</button>' +
+          '<button type="submit" class="btn primary">' + esc(submitLabel || "Save") + '</button>' +
+        '</div>' +
+      '</form>' +
+    '</div>';
+  document.body.appendChild(backdrop);
+  modalOpen = true;
+
+  const form = backdrop.querySelector("#modalForm");
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    const data = {};
+    new FormData(form).forEach(function(v, k){ data[k] = typeof v === "string" ? v : v; });
+    let ok;
+    try{ ok = onSubmit(data, form); }
+    catch(err){ console.error(err); toast("Something went wrong saving that entry.", "err"); return; }
+    if(ok !== false) closeModal();
+  });
+
+  backdrop.addEventListener("mousedown", function(ev){
+    if(ev.target === backdrop) closeModal();
+  });
+  const first = form.querySelector("input:not([type=hidden]),select,textarea");
+  if(first) first.focus();
+}
+function closeModal(){
+  const b = document.getElementById("modalBackdrop");
+  if(b) b.remove();
+  modalOpen = false;
+}
+document.addEventListener("keydown", function(ev){
+  if(ev.key === "Escape" && modalOpen) closeModal();
+});
+
+/* ============================================================================
+   NAVIGATION / RENDER SHELL
+   ============================================================================ */
+let currentView = "dashboard";
+
+function renderNav(){
+  const nav = document.getElementById("nav");
+  nav.innerHTML = NAV.map(function(item){
+    const id = item[0], label = item[1], icon = item[2];
+    const active = id === currentView;
+    return '<button type="button" class="nav-btn' + (active ? " active" : "") + '" data-action="nav" data-view="' + id + '"' +
+      (active ? ' aria-current="page"' : "") + '>' +
+      '<span class="nav-ico" aria-hidden="true">' + icon + '</span><span>' + esc(label) + '</span></button>';
+  }).join("");
+}
+
+function render(){
+  document.documentElement.setAttribute("data-theme", state.settings.theme || "dark");
+  renderNav();
+  const view = document.getElementById("view");
+  const fn = VIEWS[currentView] || VIEWS.dashboard;
+  view.innerHTML = fn();
+  document.body.classList.remove("nav-open");
+}
+
+function go(viewId, scrollTop){
+  if(!VIEWS[viewId]) return;
+  currentView = viewId;
+  render();
+  if(scrollTop !== false){
+    window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
+  }
+  const v = document.getElementById("view");
+  if(v) v.focus({ preventScroll:true });
+}
+
+/* ============================================================================
+   VIEW: DASHBOARD
+   ============================================================================ */
+function viewDashboard(){
+  const ov = overallProgress();
+  const wk = windowProgress(7);
+  const mo = windowProgress(30);
+  const doneCount = state.missions.filter(function(m){ return m.done; }).length;
+  const streak = learningStreak();
+  const today = todayISO();
+  const todays = state.missions.filter(function(m){ return m.date === today; });
+  const todaysDone = todays.filter(function(m){ return m.done; }).length;
+  const plannedToday = todays.reduce(function(a, m){ return a + num(m.estMin); }, 0);
+  const target = num(state.profile.dailyTarget) || 0;
+  const nextMission = todays.filter(function(m){ return !m.done; })[0];
+
+  const upcoming = [];
+  state.missions.filter(function(m){ return !m.done && m.date >= today; })
+    .sort(function(a, b){ return a.date.localeCompare(b.date); })
+    .slice(0, 5)
+    .forEach(function(m){ upcoming.push({ kind:"Mission", text:m.title, when:fmtDate(m.date) }); });
+  state.roadmap.forEach(function(ph){
+    ph.items.filter(function(i){ return !i.done; }).slice(0, 2).forEach(function(i){
+      upcoming.push({ kind:ph.phase, text:i.text, when:ph.period });
+    });
+  });
+
+  const acts = recentActivity(8);
+
+  let html = pageHead(
+    "NEXUS 2035+",
+    state.profile.tagline || "Building the foundations of a new civilization.",
+    '<button class="btn primary" type="button" data-action="mission-new">+ New mission</button>' +
+    '<button class="btn" type="button" data-action="journal-new">+ Journal entry</button>'
+  );
+
+  /* hero */
+  html += '<section class="card" style="margin-bottom:14px">' +
+    '<div class="row" style="gap:10px;margin-bottom:10px">' +
+      '<span class="chip accent">' + esc(state.profile.phase || PHASES[0]) + '</span>' +
+      '<span class="chip blue">Started ' + esc(fmtDate(state.profile.startDate)) + '</span>' +
+      (streak > 0 ? '<span class="chip warn">🔥 ' + streak + '-day streak</span>' : '<span class="chip">No active streak</span>') +
+    '</div>' +
+    '<p style="font-size:14.5px;max-width:80ch;margin:0">' + esc(state.profile.vision) + '</p>' +
+    '<p class="small muted" style="margin:12px 0 0">2035 is a milestone, not a final deadline. The project is designed to continue well beyond it.</p>' +
+    '</section>';
+
+  /* stats */
+  html += '<section class="grid grid-4" style="margin-bottom:14px">' +
+    statTile("Overall progress", ov.pct + "%", ov.done + " of " + ov.total + " tracked milestones") +
+    statTile("This week", wk.pct + "%", wk.done + " of " + wk.total + " missions") +
+    statTile("This month", mo.pct + "%", mo.done + " of " + mo.total + " missions") +
+    statTile("Missions completed", String(doneCount), "all time") +
+    statTile("Learning streak", streak + (streak === 1 ? " day" : " days"), "missions, journal or research") +
+    statTile("Research entries", String(state.research.length), "in the notebook") +
+    statTile("Journal entries", String(state.journal.length), "daily progress records") +
+    statTile("Active projects", String(state.projects.filter(function(p){ return p.status !== "Complete"; }).length), state.projects.length + " total") +
+    '</section>';
+
+  /* today */
+  html += '<section class="grid grid-2" style="margin-bottom:14px">';
+  html += '<div class="card">' +
+    '<div class="card-head"><h2 class="card-title">Today\'s mission</h2>' +
+      '<span class="chip">' + todaysDone + '/' + todays.length + ' done</span></div>';
+  if(todays.length === 0){
+    html += emptyState("No missions scheduled for today. Create one to get started.");
+  }else if(nextMission){
+    html += '<div class="item" style="background:var(--panel)">' +
+      '<div class="item-top"><div>' +
+        '<div class="item-title">' + esc(nextMission.title) + '</div>' +
+        '<div class="row" style="margin-top:6px">' +
+          '<span class="chip blue">' + esc(nextMission.category) + '</span>' +
+          '<span class="chip ' + (nextMission.priority === "Critical" ? "danger" : nextMission.priority === "High" ? "warn" : "") + '">' + esc(nextMission.priority) + '</span>' +
+          (num(nextMission.estMin) ? '<span class="chip">' + num(nextMission.estMin) + ' min</span>' : '') +
+        '</div>' +
+        (nextMission.notes ? '<p class="small muted" style="margin:8px 0 0">' + esc(nextMission.notes) + '</p>' : '') +
+      '</div>' +
+      '<div class="item-actions">' +
+        '<button class="btn small primary" type="button" data-action="mission-toggle" data-id="' + nextMission.id + '">Mark done</button>' +
+      '</div>' +
+    '</div></div>';
+    html += '<div class="small muted" style="margin-top:10px">Planned today: <strong>' + plannedToday + ' min</strong> · your daily target is <strong>' + target + ' min</strong>' +
+      (target > 0 ? ' (' + pct(plannedToday, target) + '% allocated)' : '') + '</div>';
+  }else{
+    html += '<div class="notice info">All of today\'s missions are complete. Consider a short review or a research note.</div>' +
+      '<div class="small muted" style="margin-top:10px">Planned today: <strong>' + plannedToday + ' min</strong> · target <strong>' + target + ' min</strong></div>';
+  }
+  html += '</div>';
+
+  /* upcoming */
+  html += '<div class="card">' +
+    '<div class="card-head"><h2 class="card-title">Upcoming goals</h2>' +
+      '<button class="btn small" type="button" data-action="nav" data-view="roadmap">Roadmap</button></div>';
+  if(!upcoming.length){
+    html += emptyState("No upcoming missions or roadmap items yet.");
+  }else{
+    html += '<ul class="list-plain">' + upcoming.slice(0, 8).map(function(u){
+      return '<li><span><strong>' + esc(u.text) + '</strong><br><span class="small muted">' + esc(u.kind) + ' · ' + esc(u.when) + '</span></span></li>';
+    }).join("") + '</ul>';
+  }
+  html += '</div>';
+  html += '</section>';
+
+  /* recent activity */
+  html += '<section class="card">' +
+    '<div class="card-head"><h2 class="card-title">Recent activity</h2></div>';
+  if(!acts.length){
+    html += emptyState("Nothing recorded yet. Your activity will appear here as you use the system.");
+  }else{
+    html += '<ul class="list-plain">' + acts.map(function(a){
+      return '<li><span><span aria-hidden="true" style="color:var(--accent)">' + a.icon + '</span> ' +
+        esc(a.text) + '<br><span class="small muted">' + esc(a.meta) + '</span></span></li>';
+    }).join("") + '</ul>';
+  }
+  html += '</section>';
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: PROFILE
+   ============================================================================ */
+function viewProfile(){
+  const p = state.profile;
+  let html = pageHead("My Profile", "Identity, vision and working parameters for PROJECT NEXUS 2035+.",
+    '<button class="btn primary" type="button" data-action="profile-save">Save profile</button>');
+
+  html += '<div class="grid grid-2">';
+
+  html += '<section class="card">' +
+    '<div class="card-head"><h2 class="card-title">Identity</h2></div>' +
+    '<label class="fld"><span>Name</span><input type="text" id="pf-name" value="' + esc(p.name) + '" placeholder="Your name"></label>' +
+    '<label class="fld"><span>Tagline</span><input type="text" id="pf-tagline" value="' + esc(p.tagline) + '"></label>' +
+    '<label class="fld"><span>Vision</span><textarea id="pf-vision" rows="5">' + esc(p.vision) + '</textarea></label>' +
+    '<div class="fld-row">' +
+      '<label class="fld"><span>Project start date</span><input type="date" id="pf-start" value="' + esc(p.startDate) + '"></label>' +
+      '<label class="fld"><span>Daily target (minutes)</span><input type="number" id="pf-target" min="0" max="600" value="' + esc(p.dailyTarget) + '"></label>' +
+    '</div>' +
+    '<label class="fld"><span>Current phase</span><select id="pf-phase">' +
+      PHASES.map(function(ph){ return '<option value="' + esc(ph) + '"' + (ph === p.phase ? " selected" : "") + '>' + esc(ph) + '</option>'; }).join("") +
+    '</select></label>' +
+    '<p class="small muted">Adjust the daily target whenever school workload changes. The system never forces a fixed schedule.</p>' +
+    '</section>';
+
+  html += '<section class="card">' +
+    '<div class="card-head"><h2 class="card-title">What this project stands for</h2></div>' +
+    '<p class="small">NEXUS 2035+ is a long-term personal development system, research journal and strategic roadmap. It exists to build the foundations — academic, scientific, technical, financial and human — required to contribute meaningfully to civilization.</p>' +
+    '<ul class="list-plain">' +
+      ["Independent thinking","Scientific curiosity","Academic excellence","Practical engineering","Research and innovation","Financial independence","Leadership","Long-term contribution to humanity"]
+        .map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") +
+    '</ul>' +
+    '<div class="notice info" style="margin-top:14px"><strong>2035 is a milestone, not a final deadline.</strong> The project may — and probably will — continue well beyond 2035. Treat every phase as a foundation for the next.</div>' +
+    '</section>';
+
+  html += '</div>';
+
+  html += '<section class="card" style="margin-top:14px">' +
+    '<div class="card-head"><h2 class="card-title">Record summary</h2></div>' +
+    '<div class="grid grid-4">' +
+      statTile("Missions", String(state.missions.length), state.missions.filter(function(m){ return m.done; }).length + " completed") +
+      statTile("Research entries", String(state.research.length), "notebook") +
+      statTile("Journal entries", String(state.journal.length), "daily records") +
+      statTile("Reviews", String(state.reviews.length), "weekly / monthly / yearly") +
+    '</div>' +
+    '<p class="small muted" style="margin-top:12px">Data created: ' + esc(fmtDate((state.meta.createdAt || "").slice(0, 10))) +
+      ' · Last updated: ' + esc((state.meta.updatedAt || "").slice(0, 16).replace("T", " ")) + '</p>' +
+    '</section>';
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: FIVE PILLARS
+   ============================================================================ */
+function pillarProgress(p){
+  const total = p.milestones.length;
+  const done = p.milestones.filter(function(m){ return m.done; }).length;
+  return { total: total, done: done, pct: pct(done, total) };
+}
+
+function viewPillars(){
+  let html = pageHead("Five Core Development Pillars",
+    "The five foundations of the project. Progress is calculated only from the milestones you actually complete.",
+    '<button class="btn" type="button" data-action="nav" data-view="roadmap">Open roadmap</button>');
+
+  html += state.pillars.map(function(p){
+    const pr = pillarProgress(p);
+    return '<section class="card" style="margin-bottom:14px">' +
+      '<div class="card-head">' +
+        '<div class="row" style="gap:10px">' +
+          '<span class="chip accent">Pillar ' + esc(p.code) + '</span>' +
+          '<h2 class="card-title">' + esc(p.title) + '</h2>' +
+        '</div>' +
+        '<div class="row">' +
+          '<span class="chip">' + pr.done + '/' + pr.total + ' milestones</span>' +
+          '<span class="chip blue">' + pr.pct + '%</span>' +
+        '</div>' +
+      '</div>' +
+      bar(pr.pct) +
+      '<p style="margin:12px 0;font-size:13.8px">' + esc(p.desc) + '</p>' +
+      '<div class="grid grid-2" style="margin-top:12px">' +
+        '<div>' +
+          '<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px">Learning objectives</h3>' +
+          '<ul class="list-plain">' + p.objectives.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join("") + '</ul>' +
+        '</div>' +
+        '<div>' +
+          '<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px">Milestones</h3>' +
+          '<div class="stack" style="gap:6px">' +
+            p.milestones.map(function(m){
+              return '<div class="row" style="gap:8px;justify-content:space-between">' +
+                '<label class="check' + (m.done ? " done" : "") + '">' +
+                  '<input type="checkbox" data-change="pillar-ms" data-pillar="' + esc(p.key) + '" data-id="' + esc(m.id) + '"' + (m.done ? " checked" : "") + '>' +
+                  '<span>' + esc(m.text) + '</span>' +
+                '</label>' +
+                '<button class="btn small ghost" type="button" data-action="pillar-ms-del" data-pillar="' + esc(p.key) + '" data-id="' + esc(m.id) + '" aria-label="Delete milestone">✕</button>' +
+              '</div>';
+            }).join("") +
+          '</div>' +
+          '<div class="row" style="margin-top:9px">' +
+            '<input type="text" id="ms-' + esc(p.key) + '" placeholder="Add a milestone…" style="flex:1 1 160px">' +
+            '<button class="btn small" type="button" data-action="pillar-ms-add" data-pillar="' + esc(p.key) + '">Add</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="margin-top:14px">' +
+        '<label class="fld"><span>Notes — current status, blockers, reflections</span>' +
+          '<textarea rows="3" data-note-pillar="' + esc(p.key) + '" placeholder="What is your honest current status on this pillar?">' + esc(p.notes) + '</textarea>' +
+        '</label>' +
+      '</div>' +
+    '</section>';
+  }).join("");
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: ROADMAP
+   ============================================================================ */
+function viewRoadmap(){
+  let html = pageHead("Strategic Roadmap",
+    "An editable long-horizon plan. Circumstances change — update phases, add items, and mark progress honestly.",
+    '<button class="btn primary" type="button" data-action="roadmap-add-phase">+ Add phase</button>');
+
+  html += state.roadmap.map(function(ph){
+    const total = ph.items.length;
+    const done = ph.items.filter(function(i){ return i.done; }).length;
+    const p = pct(done, total);
+    return '<section class="card" style="margin-bottom:14px">' +
+      '<div class="card-head">' +
+        '<div class="row" style="gap:10px">' +
+          '<span class="chip accent">' + esc(ph.phase) + '</span>' +
+          '<h2 class="card-title">' + esc(ph.title) + '</h2>' +
+          '<span class="chip">' + esc(ph.period) + '</span>' +
+        '</div>' +
+        '<div class="row">' +
+          '<span class="chip blue">' + p + '%</span>' +
+          '<button class="btn small ghost" type="button" data-action="roadmap-del-phase" data-id="' + esc(ph.id) + '" aria-label="Delete phase">Delete phase</button>' +
+        '</div>' +
+      '</div>' +
+      bar(p, true) +
+      (ph.notes ? '<p class="small muted" style="margin:10px 0 0">' + esc(ph.notes) + '</p>' : '') +
+      '<div class="stack" style="gap:6px;margin-top:12px">' +
+        ph.items.map(function(i){
+          return '<div class="row" style="gap:8px;justify-content:space-between">' +
+            '<label class="check' + (i.done ? " done" : "") + '">' +
+              '<input type="checkbox" data-change="roadmap-item" data-phase="' + esc(ph.id) + '" data-id="' + esc(i.id) + '"' + (i.done ? " checked" : "") + '>' +
+              '<span>' + esc(i.text) + '</span>' +
+            '</label>' +
+            '<button class="btn small ghost" type="button" data-action="roadmap-del-item" data-phase="' + esc(ph.id) + '" data-id="' + esc(i.id) + '" aria-label="Delete item">✕</button>' +
+          '</div>';
+        }).join("") +
+      '</div>' +
+      '<div class="row" style="margin-top:10px">' +
+        '<input type="text" id="rm-' + esc(ph.id) + '" placeholder="Add an item to ' + esc(ph.phase) + '…" style="flex:1 1 220px">' +
+        '<button class="btn small" type="button" data-action="roadmap-add-item" data-id="' + esc(ph.id) + '">Add item</button>' +
+      '</div>' +
+      '<label class="fld" style="margin-top:12px;margin-bottom:0"><span>Phase notes</span>' +
+        '<textarea rows="2" data-note-roadmap="' + esc(ph.id) + '">' + esc(ph.notes || "") + '</textarea></label>' +
+    '</section>';
+  }).join("");
+
+  html += '<div class="notice info">Phase 2 deliberately acknowledges that HSC and admission pressure may leave very limited personal development time. Protecting academic performance during that period is a strategic decision, not a failure.</div>';
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: DAILY MISSIONS
+   ============================================================================ */
+function missionMatches(m, f){
+  if(f.status === "open" && m.done) return false;
+  if(f.status === "done" && !m.done) return false;
+  if(f.category !== "all" && m.category !== f.category) return false;
+  if(f.from && m.date < f.from) return false;
+  if(f.to && m.date > f.to) return false;
+  if(f.q){
+    const q = f.q.toLowerCase();
+    const hay = (m.title + " " + (m.notes || "") + " " + m.category).toLowerCase();
+    if(hay.indexOf(q) === -1) return false;
+  }
+  return true;
+}
+
+function missionListHTML(){
+  const f = ui.missionFilter;
+  const list = state.missions.filter(function(m){ return missionMatches(m, f); });
+  list.sort(function(a, b){
+    const d = b.date.localeCompare(a.date);
+    if(d !== 0) return d;
+    return PRIORITIES.indexOf(b.priority) - PRIORITIES.indexOf(a.priority);
+  });
+
+  if(!list.length){
+    return emptyState(state.missions.length ? "No missions match these filters." : "No missions yet. Create your first mission to begin.");
+  }
+
+  const groups = {};
+  list.forEach(function(m){ (groups[m.date] = groups[m.date] || []).push(m); });
+  const dates = Object.keys(groups).sort(function(a, b){ return b.localeCompare(a); });
+
+  return dates.map(function(d){
+    const items = groups[d];
+    const done = items.filter(function(m){ return m.done; }).length;
+    const mins = items.reduce(function(a, m){ return a + num(m.estMin); }, 0);
+    return '<div style="margin-bottom:16px">' +
+      '<div class="row" style="margin-bottom:8px">' +
+        '<h3 style="font-size:13px;letter-spacing:.04em">' + esc(fmtDate(d)) + (d === todayISO() ? ' <span class="chip accent">Today</span>' : '') + '</h3>' +
+        '<span class="chip small">' + done + '/' + items.length + ' done · ' + mins + ' min planned</span>' +
+      '</div>' +
+      items.map(function(m){
+        const prClass = m.priority === "Critical" ? "danger" : m.priority === "High" ? "warn" : m.priority === "Medium" ? "blue" : "";
+        return '<div class="item">' +
+          '<div class="item-top">' +
+            '<label class="check' + (m.done ? " done" : "") + '">' +
+              '<input type="checkbox" data-change="mission-done" data-id="' + esc(m.id) + '"' + (m.done ? " checked" : "") + ' aria-label="Mark mission complete">' +
+              '<span class="item-title">' + esc(m.title) + '</span>' +
+            '</label>' +
+            '<div class="item-actions">' +
+              '<button class="btn small" type="button" data-action="mission-edit" data-id="' + esc(m.id) + '">Edit</button>' +
+              '<button class="btn small danger" type="button" data-action="mission-delete" data-id="' + esc(m.id) + '">Delete</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="row" style="margin-top:8px">' +
+            '<span class="chip blue">' + esc(m.category) + '</span>' +
+            '<span class="chip ' + prClass + '">' + esc(m.priority) + '</span>' +
+            (num(m.estMin) ? '<span class="chip">est ' + num(m.estMin) + ' min</span>' : '') +
+            (num(m.actMin) ? '<span class="chip accent">actual ' + num(m.actMin) + ' min</span>' : '') +
+          '</div>' +
+          (m.notes ? '<p class="small muted" style="margin:8px 0 0;white-space:pre-wrap">' + esc(m.notes) + '</p>' : '') +
+        '</div>';
+      }).join("") +
+    '</div>';
+  }).join("");
+}
+
+function viewMissions(){
+  const f = ui.missionFilter;
+  const today = todayISO();
+  const todays = state.missions.filter(function(m){ return m.date === today; });
+  const planned = todays.reduce(function(a, m){ return a + num(m.estMin); }, 0);
+  const target = num(state.profile.dailyTarget);
+
+  let html = pageHead("Daily Missions",
+    "A flexible mission manager. The suggested allocation is 70–90 minutes per day, adjustable to your school workload.",
+    '<button class="btn primary" type="button" data-action="mission-new">+ New mission</button>');
+
+  html += '<section class="grid grid-4" style="margin-bottom:14px">' +
+    statTile("Today", todays.filter(function(m){ return m.done; }).length + "/" + todays.length, "missions complete") +
+    statTile("Planned today", planned + " min", "target " + target + " min") +
+    statTile("All missions", String(state.missions.length), state.missions.filter(function(m){ return m.done; }).length + " completed") +
+    statTile("This week", windowProgress(7).pct + "%", windowProgress(7).done + " of " + windowProgress(7).total) +
+    '</section>';
+
+  html += '<section class="card" style="margin-bottom:14px">' +
+    '<div class="grid grid-4" style="gap:10px">' +
+      '<label class="fld" style="margin:0"><span>From</span><input type="date" data-filter="mission" data-key="from" value="' + esc(f.from) + '"></label>' +
+      '<label class="fld" style="margin:0"><span>To</span><input type="date" data-filter="mission" data-key="to" value="' + esc(f.to) + '"></label>' +
+      '<label class="fld" style="margin:0"><span>Category</span><select data-filter="mission" data-key="category">' +
+        '<option value="all"' + (f.category === "all" ? " selected" : "") + '>All categories</option>' +
+        MISSION_CATS.map(function(c){ return '<option value="' + esc(c) + '"' + (f.category === c ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") +
+      '</select></label>' +
+      '<label class="fld" style="margin:0"><span>Status</span><select data-filter="mission" data-key="status">' +
+        '<option value="all"' + (f.status === "all" ? " selected" : "") + '>All</option>' +
+        '<option value="open"' + (f.status === "open" ? " selected" : "") + '>Open</option>' +
+        '<option value="done"' + (f.status === "done" ? " selected" : "") + '>Completed</option>' +
+      '</select></label>' +
+    '</div>' +
+    '<label class="fld" style="margin:10px 0 0"><span>Search</span>' +
+      '<input type="text" data-search="mission" value="' + esc(f.q) + '" placeholder="Search mission titles and notes…"></label>' +
+    '<div class="row" style="margin-top:6px"><button class="btn small ghost" type="button" data-action="mission-clear-filters">Clear filters</button></div>' +
+    '</section>';
+
+  html += '<section id="missionList">' + missionListHTML() + '</section>';
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: RESEARCH NOTEBOOK
+   ============================================================================ */
+function researchMatches(r, f){
+  if(f.category !== "all" && r.category !== f.category) return false;
+  if(f.type !== "all" && r.type !== f.type) return false;
+  if(f.q){
+    const q = f.q.toLowerCase();
+    const hay = [r.title, r.question, r.knowledge, r.reasoning, r.hypothesis, r.challenges, r.evidence, r.nextStep, r.reflection, r.category]
+      .join(" ").toLowerCase();
+    if(hay.indexOf(q) === -1) return false;
+  }
+  return true;
+}
+
+function researchTypeChip(type){
+  const map = {
+    "Established fact":"accent",
+    "Personal assumption":"violet",
+    "Hypothesis":"blue",
+    "Unverified idea":"warn",
+    "Open question":""
+  };
+  return '<span class="chip ' + (map[type] || "") + '">' + esc(type) + '</span>';
+}
+
+function researchListHTML(){
+  const f = ui.researchFilter;
+  const list = state.research.filter(function(r){ return researchMatches(r, f); });
+  list.sort(function(a, b){
+    return f.sort === "old" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+  });
+
+  if(!list.length){
+    return emptyState(state.research.length ? "No entries match these filters." : "Your research notebook is empty. Add your first entry.");
+  }
+
+  return list.map(function(r){
+    return '<article class="item">' +
+      '<div class="item-top">' +
+        '<div style="min-width:0">' +
+          '<div class="item-title">' + esc(r.title) + '</div>' +
+          '<div class="row" style="margin-top:7px">' +
+            '<span class="chip">' + esc(r.category) + '</span>' +
+            researchTypeChip(r.type) +
+            '<span class="chip">' + esc(fmtDate(r.date)) + '</span>' +
+          '</div>' +
+          '<p class="small muted" style="margin:9px 0 0;max-width:70ch">' + esc((r.question || "").slice(0, 220)) + ((r.question || "").length > 220 ? "…" : "") + '</p>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button class="btn small" type="button" data-action="research-view" data-id="' + esc(r.id) + '">View</button>' +
+          '<button class="btn small" type="button" data-action="research-edit" data-id="' + esc(r.id) + '">Edit</button>' +
+          '<button class="btn small" type="button" data-action="research-print" data-id="' + esc(r.id) + '">Print</button>' +
+          '<button class="btn small danger" type="button" data-action="research-delete" data-id="' + esc(r.id) + '">Delete</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join("");
+}
+
+function viewResearch(){
+  const f = ui.researchFilter;
+  let html = pageHead("Research Notebook",
+    "Structured thinking, not claims of discovery. Every entry separates established facts from assumptions, hypotheses and open questions.",
+    '<button class="btn primary" type="button" data-action="research-new">+ New entry</button>' +
+    '<button class="btn" type="button" data-action="research-export">Export JSON</button>');
+
+  html += '<div class="notice" style="margin-bottom:14px">' +
+    '<strong>Honesty rule:</strong> an untested idea is never a scientific discovery. Label every entry accurately — established fact, personal assumption, hypothesis, unverified idea, or open question.' +
+    '</div>';
+
+  html += '<section class="card" style="margin-bottom:14px">' +
+    '<div class="grid grid-3" style="gap:10px">' +
+      '<label class="fld" style="margin:0"><span>Category</span><select data-filter="research" data-key="category">' +
+        '<option value="all"' + (f.category === "all" ? " selected" : "") + '>All categories</option>' +
+        RESEARCH_CATEGORIES.map(function(c){ return '<option value="' + esc(c) + '"' + (f.category === c ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") +
+      '</select></label>' +
+      '<label class="fld" style="margin:0"><span>Type</span><select data-filter="research" data-key="type">' +
+        '<option value="all"' + (f.type === "all" ? " selected" : "") + '>All types</option>' +
+        RESEARCH_TYPES.map(function(t){ return '<option value="' + esc(t) + '"' + (f.type === t ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") +
+      '</select></label>' +
+      '<label class="fld" style="margin:0"><span>Sort by date</span><select data-filter="research" data-key="sort">' +
+        '<option value="new"' + (f.sort === "new" ? " selected" : "") + '>Newest first</option>' +
+        '<option value="old"' + (f.sort === "old" ? " selected" : "") + '>Oldest first</option>' +
+      '</select></label>' +
+    '</div>' +
+    '<label class="fld" style="margin:10px 0 0"><span>Search</span>' +
+      '<input type="text" data-search="research" value="' + esc(f.q) + '" placeholder="Search questions, reasoning, hypotheses, evidence…"></label>' +
+    '</section>';
+
+  html += '<section id="researchList">' + researchListHTML() + '</section>';
+  return html;
+}
+
+/* ---------------------------------------------------- research form builder */
+function researchForm(r){
+  r = r || {};
+  return fText("Entry title","title",r.title,"A short descriptive title",true) +
+    '<div class="fld-row">' +
+      fDate("Date","date",r.date || todayISO()) +
+      fSelect("Category","category",r.category || RESEARCH_CATEGORIES[0], RESEARCH_CATEGORIES) +
+    '</div>' +
+    fSelect("Epistemic status","type",r.type || RESEARCH_TYPES[2], RESEARCH_TYPES) +
+    fTextarea("1. Research question","question",r.question,3) +
+    fTextarea("2. Existing knowledge (established facts)","knowledge",r.knowledge,5) +
+    fTextarea("3. My thinking and reasoning","reasoning",r.reasoning,5) +
+    fTextarea("4. Hypothesis or possible idea","hypothesis",r.hypothesis,4) +
+    fTextarea("5. Challenges and limitations","challenges",r.challenges,4) +
+    fTextarea("6. Evidence and sources","evidence",r.evidence,4) +
+    fTextarea("7. Next step","nextStep",r.nextStep,3) +
+    fTextarea("8. Reflection","reflection",r.reflection,3);
+}
+
+function saveResearch(data, existingId){
+  const now = new Date().toISOString();
+  const rec = {
+    id: existingId || uid(),
+    title: (data.title || "").trim() || "Untitled entry",
+    category: data.category || "Other",
+    type: data.type || "Open question",
+    date: data.date || todayISO(),
+    question: data.question || "",
+    knowledge: data.knowledge || "",
+    reasoning: data.reasoning || "",
+    hypothesis: data.hypothesis || "",
+    challenges: data.challenges || "",
+    evidence: data.evidence || "",
+    nextStep: data.nextStep || "",
+    reflection: data.reflection || "",
+    createdAt: now
+  };
+  if(existingId){
+    const idx = state.research.findIndex(function(x){ return x.id === existingId; });
+    if(idx > -1){
+      rec.createdAt = state.research[idx].createdAt || now;
+      state.research[idx] = rec;
+    }
+  }else{
+    state.research.unshift(rec);
+  }
+  save();
+  render();
+  toast(existingId ? "Research entry updated." : "Research entry added.");
+}
+
+/* ============================================================================
+   VIEW: PROGRESS JOURNAL
+   ============================================================================ */
+function journalMatches(j, f){
+  if(f.from && j.date < f.from) return false;
+  if(f.to && j.date > f.to) return false;
+  if(f.q){
+    const q = f.q.toLowerCase();
+    const hay = [j.learned, j.struggled, j.mistakes, j.nextPriority, j.reflection].join(" ").toLowerCase();
+    if(hay.indexOf(q) === -1) return false;
+  }
+  return true;
+}
+
+function journalListHTML(){
+  const f = ui.journalFilter;
+  const list = state.journal.filter(function(j){ return journalMatches(j, f); })
+    .sort(function(a, b){ return b.date.localeCompare(a.date); });
+
+  if(!list.length){
+    return emptyState(state.journal.length ? "No entries match these filters." : "No journal entries yet. Record your first day.");
+  }
+
+  return list.map(function(j){
+    return '<article class="item">' +
+      '<div class="item-top">' +
+        '<div style="min-width:0">' +
+          '<div class="item-title">' + esc(fmtDate(j.date)) + '</div>' +
+          '<div class="row" style="margin-top:7px">' +
+            '<span class="chip accent">' + num(j.missionsCompleted) + ' missions</span>' +
+            '<span class="chip">' + num(j.timeSpent) + ' min</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button class="btn small" type="button" data-action="journal-edit" data-id="' + esc(j.id) + '">Edit</button>' +
+          '<button class="btn small danger" type="button" data-action="journal-delete" data-id="' + esc(j.id) + '">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      (j.learned ? '<p class="small" style="margin:9px 0 0"><strong class="muted">Learned:</strong> ' + esc(j.learned) + '</p>' : '') +
+      (j.struggled ? '<p class="small" style="margin:5px 0 0"><strong class="muted">Struggled:</strong> ' + esc(j.struggled) + '</p>' : '') +
+      (j.mistakes ? '<p class="small" style="margin:5px 0 0"><strong class="muted">Mistakes &amp; lessons:</strong> ' + esc(j.mistakes) + '</p>' : '') +
+      (j.nextPriority ? '<p class="small" style="margin:5px 0 0"><strong class="muted">Next priority:</strong> ' + esc(j.nextPriority) + '</p>' : '') +
+      (j.reflection ? '<p class="small muted" style="margin:8px 0 0;white-space:pre-wrap;border-top:1px dashed var(--border);padding-top:8px">' + esc(j.reflection) + '</p>' : '') +
+    '</article>';
+  }).join("");
+}
+
+function journalChart(){
+  const days = [];
+  for(let i = 13; i >= 0; i--) days.push(addDays(todayISO(), -i));
+  const map = {};
+  state.journal.forEach(function(j){ map[j.date] = (map[j.date] || 0) + num(j.timeSpent); });
+  const max = Math.max(1, Math.max.apply(null, days.map(function(d){ return map[d] || 0; })));
+  return '<div class="chart">' + days.map(function(d){
+    const v = map[d] || 0;
+    const h = Math.round((v / max) * 100);
+    return '<div class="chart-col" title="' + esc(fmtDate(d)) + ': ' + v + ' min">' +
+      '<div class="chart-bar-wrap"><div class="chart-bar" style="height:' + h + '%"></div></div>' +
+      '<div class="chart-lbl">' + esc(d.slice(8)) + '</div>' +
+    '</div>';
+  }).join("") + '</div>';
+}
+
+function journalSummary(days){
+  const end = todayISO();
+  const start = addDays(end, -(days - 1));
+  const entries = state.journal.filter(function(j){ return j.date >= start && j.date <= end; });
+  const mins = entries.reduce(function(a, j){ return a + num(j.timeSpent); }, 0);
+  const missions = entries.reduce(function(a, j){ return a + num(j.missionsCompleted); }, 0);
+  return { count: entries.length, minutes: mins, missions: missions, days: days };
+}
+
+function viewJournal(){
+  const f = ui.journalFilter;
+  const wk = journalSummary(7);
+  const mo = journalSummary(30);
+  const yr = journalSummary(365);
+
+  let html = pageHead("Progress Journal",
+    "Daily record of what you learned, what you struggled with, and what comes next.",
+    '<button class="btn primary" type="button" data-action="journal-new">+ New entry</button>' +
+    '<button class="btn" type="button" data-action="journal-export">Export JSON</button>');
+
+  html += '<section class="grid grid-4" style="margin-bottom:14px">' +
+    statTile("This week", wk.count + " entries", wk.minutes + " min · " + wk.missions + " missions") +
+    statTile("This month", mo.count + " entries", mo.minutes + " min · " + mo.missions + " missions") +
+    statTile("This year", yr.count + " entries", yr.minutes + " min · " + yr.missions + " missions") +
+    statTile("Learning streak", learningStreak() + " days", "current consecutive streak") +
+    '</section>';
+
+  html += '<section class="card" style="margin-bottom:14px">' +
+    '<div class="card-head"><h2 class="card-title">Time spent — last 14 days</h2></div>' +
+    journalChart() +
+    '<p class="small muted" style="margin:8px 0 0">Each bar is the total minutes recorded in the journal for that day. No data is invented — empty days stay empty.</p>' +
+    '</section>';
+
+  html += '<section class="card" style="margin-bottom:14px">' +
+    '<div class="grid grid-2" style="gap:10px">' +
+      '<label class="fld" style="margin:0"><span>From</span><input type="date" data-filter="journal" data-key="from" value="' + esc(f.from) + '"></label>' +
+      '<label class="fld" style="margin:0"><span>To</span><input type="date" data-filter="journal" data-key="to" value="' + esc(f.to) + '"></label>' +
+    '</div>' +
+    '<label class="fld" style="margin:10px 0 0"><span>Search</span>' +
+      '<input type="text" data-search="journal" value="' + esc(f.q) + '" placeholder="Search reflections and lessons…"></label>' +
+    '</section>';
+
+  html += '<section id="journalList">' + journalListHTML() + '</section>';
+  return html;
+}
+
+function journalForm(j){
+  j = j || {};
+  return fDate("Date","date",j.date || todayISO()) +
+    '<div class="fld-row">' +
+      fNumber("Missions completed","missionsCompleted",j.missionsCompleted === undefined ? "" : j.missionsCompleted,0,100) +
+      fNumber("Time spent (minutes)","timeSpent",j.timeSpent === undefined ? "" : j.timeSpent,0,1440) +
+    '</div>' +
+    fTextarea("What I learned","learned",j.learned,3) +
+    fTextarea("What I struggled with","struggled",j.struggled,3) +
+    fTextarea("Mistakes and lessons","mistakes",j.mistakes,3) +
+    fTextarea("Next day's priority","nextPriority",j.nextPriority,2) +
+    fTextarea("Personal reflection","reflection",j.reflection,3);
+}
+
+/* ============================================================================
+   VIEW: PROGRESS REVIEWS
+   ============================================================================ */
+const REVIEW_SCHEMA = {
+  weekly: [
+    ["missionsCompleted","Missions completed"],
+    ["missionsMissed","Missions missed"],
+    ["skillsImproved","Skills improved"],
+    ["problems","Problems encountered"],
+    ["lessons","Lessons learned"],
+    ["nextPriorities","Next week's priorities"]
+  ],
+  monthly: [
+    ["academic","Academic progress"],
+    ["technical","Technical progress"],
+    ["research","Research progress"],
+    ["leadership","Leadership and communication"],
+    ["timeManagement","Time management"],
+    ["finance","Financial learning"],
+    ["nextTargets","Next month's targets"]
+  ],
+  yearly: [
+    ["achievements","Major achievements"],
+    ["projects","Completed projects"],
+    ["skills","Skills acquired"],
+    ["researchMilestones","Research milestones"],
+    ["failures","Failures and lessons"],
+    ["strategy","Changes in long-term strategy"]
+  ]
+};
+
+function reviewStats(type){
+  const days = type === "weekly" ? 7 : type === "monthly" ? 30 : 365;
+  const w = windowProgress(days);
+  const end = todayISO();
+  const start = addDays(end, -(days - 1));
+  const journals = state.journal.filter(function(j){ return j.date >= start && j.date <= end; });
+  const minutes = journals.reduce(function(a, j){ return a + num(j.timeSpent); }, 0);
+  const research = state.research.filter(function(r){ return r.date >= start && r.date <= end; }).length;
+  return { days: days, done: w.done, total: w.total, pct: w.pct, minutes: minutes, research: research };
+}
+
+function viewReviews(){
+  const type = ui.reviewType;
+  const schema = REVIEW_SCHEMA[type];
+  const stats = reviewStats(type);
+  const saved = state.reviews.filter(function(r){ return r.type === type; })
+    .sort(function(a, b){ return (b.createdAt || "").localeCompare(a.createdAt || ""); });
+
+  let html = pageHead("Progress Reviews",
+    "Structured reflection at three levels. Statistics below are computed from your actual records.",
+    '<button class="btn primary" type="button" data-action="review-new">+ New ' + type + ' review</button>');
+
+  html += '<section class="card" style="margin-bottom:14px">' +
+    '<div class="row" style="gap:8px">' +
+      ["weekly","monthly","yearly"].map(function(t){
+        return '<button class="btn small' + (t === type ? " primary" : "") + '" type="button" data-action="review-switch" data-type="' + t + '">' + cap(t) + '</button>';
+      }).join("") +
+    '</div>' +
+    '<div class="grid grid-4" style="margin-top:14px">' +
+      statTile("Window", stats.days + " days", "look-back period") +
+      statTile("Missions", stats.done + "/" + stats.total, stats.pct + "% completion") +
+      statTile("Journal time", stats.minutes + " min", "recorded in this window") +
+      statTile("Research entries", String(stats.research), "added in this window") +
+    '</div>' +
+    '</section>';
+
+  html += '<section class="card" style="margin-bottom:14px">' +
+    '<div class="card-head"><h2 class="card-title">' + cap(type) + ' review template</h2></div>' +
+    '<ul class="list-plain">' + schema.map(function(f){ return '<li>' + esc(f[1]) + '</li>'; }).join("") + '</ul>' +
+    '<button class="btn primary small" style="margin-top:10px" type="button" data-action="review-new">Write this review</button>' +
+    '</section>';
+
+  html += '<section class="card">' +
+    '<div class="card-head"><h2 class="card-title">Saved ' + type + ' reviews</h2>' +
+      '<span class="chip">' + saved.length + '</span></div>';
+  if(!saved.length){
+    html += emptyState("No " + type + " reviews saved yet.");
+  }else{
+    html += saved.map(function(r){
+      return '<article class="item">' +
+        '<div class="item-top">' +
+          '<div style="min-width:0">' +
+            '<div class="item-title">' + esc(r.period || fmtDate(r.date)) + '</div>' +
+            '<div class="row" style="margin-top:6px"><span class="chip blue">' + cap(r.type) + '</span>' +
+              '<span class="chip">' + esc(fmtDate(r.date)) + '</span></div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<button class="btn small" type="button" data-action="review-view" data-id="' + esc(r.id) + '">View</button>' +
+            '<button class="btn small danger" type="button" data-action="review-delete" data-id="' + esc(r.id) + '">Delete</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+  html += '</section>';
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: FINANCIAL INDEPENDENCE
+   ============================================================================ */
+const FIN_LISTS = [
+  ["goals","Financial literacy learning goals"],
+  ["skills","Skills that may generate future income"],
+  ["ideas","Entrepreneurship ideas"],
+  ["scholarships","Scholarship opportunities"],
+  ["career","Career development"]
+];
+
+function viewFinance(){
+  const fin = state.finance;
+  let html = pageHead("Financial Independence",
+    "A learning-focused section. Optional, and deliberately conservative: no risky investments, no unrealistic income promises.");
+
+  html += '<div class="notice" style="margin-bottom:14px">' +
+    'This section is for <strong>learning and planning</strong>. It does not give investment advice and does not promise income. Financial independence is a long-term outcome of skills, discipline and opportunity — not of shortcuts.' +
+    '</div>';
+
+  html += '<div class="grid grid-2">';
+  FIN_LISTS.forEach(function(pair){
+    const key = pair[0], label = pair[1];
+    const arr = fin[key] || [];
+    html += '<section class="card">' +
+      '<div class="card-head"><h2 class="card-title">' + esc(label) + '</h2>' +
+        '<span class="chip">' + arr.length + '</span></div>' +
+      (arr.length
+        ? '<ul class="list-plain">' + arr.map(function(item, i){
+            return '<li><span style="flex:1 1 auto;word-break:break-word">' + esc(item.text) + '</span>' +
+              '<button class="btn small ghost" type="button" data-action="finance-del" data-list="' + key + '" data-index="' + i + '" aria-label="Remove">✕</button></li>';
+          }).join("") + '</ul>'
+        : '<p class="small muted" style="margin:0 0 10px">Nothing listed yet.</p>') +
+      '<div class="row" style="margin-top:10px">' +
+        '<input type="text" id="fin-' + key + '" placeholder="Add an item…" style="flex:1 1 150px">' +
+        '<button class="btn small" type="button" data-action="finance-add" data-list="' + key + '">Add</button>' +
+      '</div>' +
+    '</section>';
+  });
+  html += '</div>';
+
+  html += '<section class="card" style="margin-top:14px">' +
+    '<div class="card-head"><h2 class="card-title">Savings and budgeting notes</h2></div>' +
+    '<textarea rows="5" data-note-finance placeholder="Budget habits, savings goals, spending lessons…">' + esc(fin.notes || "") + '</textarea>' +
+    '<p class="small muted" style="margin:8px 0 0">Notes save automatically when you click outside the box.</p>' +
+    '</section>';
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: PROJECTS & PORTFOLIO
+   ============================================================================ */
+function projectProgress(p){
+  const ms = p.milestones || [];
+  const total = ms.length;
+  const done = ms.filter(function(m){ return m.done; }).length;
+  return { total: total, done: done, pct: pct(done, total) };
+}
+
+function viewProjects(){
+  let html = pageHead("Projects & Portfolio",
+    "Real projects, documented honestly — objectives, milestones, resources, challenges and final reflection.",
+    '<button class="btn primary" type="button" data-action="project-new">+ New project</button>');
+
+  if(!state.projects.length){
+    return html + emptyState("No projects yet. Add your first project — even a small one.");
+  }
+
+  html += state.projects.map(function(p){
+    const pr = projectProgress(p);
+    const statusClass = p.status === "Complete" ? "accent" : p.status === "In progress" ? "blue" : p.status === "Paused" ? "warn" : "";
+    return '<section class="card" style="margin-bottom:14px">' +
+      '<div class="card-head">' +
+        '<div style="min-width:0">' +
+          '<h2 class="card-title">' + esc(p.title) + '</h2>' +
+          '<div class="row" style="margin-top:7px">' +
+            '<span class="chip ' + statusClass + '">' + esc(p.status) + '</span>' +
+            '<span class="chip">' + esc(p.category) + '</span>' +
+            (p.start ? '<span class="chip">start ' + esc(fmtDate(p.start)) + '</span>' : '') +
+            (p.target ? '<span class="chip">target ' + esc(fmtDate(p.target)) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="row">' +
+          '<span class="chip blue">' + pr.pct + '%</span>' +
+          '<button class="btn small" type="button" data-action="project-edit" data-id="' + esc(p.id) + '">Edit</button>' +
+          '<button class="btn small danger" type="button" data-action="project-delete" data-id="' + esc(p.id) + '">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      bar(pr.pct, true) +
+      (p.desc ? '<p style="margin:12px 0 0;font-size:13.8px">' + esc(p.desc) + '</p>' : '') +
+      '<div class="grid grid-2" style="margin-top:12px">' +
+        '<div>' +
+          (p.objective ? '<h3 style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Objective</h3><p class="small" style="margin:0 0 12px">' + esc(p.objective) + '</p>' : '') +
+          (p.resources ? '<h3 style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Resources</h3><p class="small" style="margin:0 0 12px">' + esc(p.resources) + '</p>' : '') +
+          (p.challenges ? '<h3 style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Challenges</h3><p class="small" style="margin:0 0 12px">' + esc(p.challenges) + '</p>' : '') +
+          (p.reflection ? '<h3 style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Final reflection</h3><p class="small" style="margin:0">' + esc(p.reflection) + '</p>' : '') +
+        '</div>' +
+        '<div>' +
+          '<h3 style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Milestones (' + pr.done + '/' + pr.total + ')</h3>' +
+          ((p.milestones || []).length
+            ? '<div class="stack" style="gap:5px">' + p.milestones.map(function(m){
+                return '<div class="row" style="gap:8px;justify-content:space-between">' +
+                  '<label class="check' + (m.done ? " done" : "") + '">' +
+                    '<input type="checkbox" data-change="project-ms" data-project="' + esc(p.id) + '" data-id="' + esc(m.id) + '"' + (m.done ? " checked" : "") + '>' +
+                    '<span>' + esc(m.text) + '</span></label>' +
+                  '<button class="btn small ghost" type="button" data-action="project-ms-del" data-project="' + esc(p.id) + '" data-id="' + esc(m.id) + '" aria-label="Delete milestone">✕</button>' +
+                '</div>';
+              }).join("") + '</div>'
+            : '<p class="small muted" style="margin:0">No milestones yet.</p>') +
+          '<div class="row" style="margin-top:9px">' +
+            '<input type="text" id="pms-' + esc(p.id) + '" placeholder="Add milestone…" style="flex:1 1 130px">' +
+            '<button class="btn small" type="button" data-action="project-ms-add" data-id="' + esc(p.id) + '">Add</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  }).join("");
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: TECHNOLOGY UPDATES
+   ============================================================================ */
+const UPDATE_CATEGORIES = ["Artificial Intelligence","Physics","Space Exploration","Energy","Robotics","Biotechnology","Advanced Materials","Environmental Technology","Other"];
+
+function viewUpdates(){
+  let html = pageHead("World Technology & Research Updates",
+    "A personal log of developments you are tracking. Entered manually — nothing here is fetched or invented by the app.",
+    '<button class="btn primary" type="button" data-action="update-new">+ Log update</button>');
+
+  html += '<div class="notice info" style="margin-bottom:14px">' +
+    'This section stores <strong>your own notes</strong> about real developments. Always record the source and a link so you can verify it later.' +
+    '</div>';
+
+  if(!state.updates.length){
+    return html + emptyState("No updates logged yet.");
+  }
+
+  const sorted = state.updates.slice().sort(function(a, b){ return (b.date || "").localeCompare(a.date || ""); });
+  html += sorted.map(function(u){
+    return '<section class="card" style="margin-bottom:14px">' +
+      '<div class="card-head">' +
+        '<div style="min-width:0">' +
+          '<h2 class="card-title">' + esc(u.headline) + '</h2>' +
+          '<div class="row" style="margin-top:7px">' +
+            '<span class="chip blue">' + esc(u.category) + '</span>' +
+            '<span class="chip">' + esc(fmtDate(u.date)) + '</span>' +
+            (u.source ? '<span class="chip">' + esc(u.source) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="row">' +
+          (u.url ? '<a class="btn small" href="' + esc(u.url) + '" target="_blank" rel="noopener noreferrer">Open source</a>' : '') +
+          '<button class="btn small" type="button" data-action="update-edit" data-id="' + esc(u.id) + '">Edit</button>' +
+          '<button class="btn small danger" type="button" data-action="update-delete" data-id="' + esc(u.id) + '">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      (u.summary ? '<p class="small" style="margin:8px 0 0">' + esc(u.summary) + '</p>' : '') +
+      (u.why ? '<p class="small" style="margin:8px 0 0"><strong class="muted">Why it matters:</strong> ' + esc(u.why) + '</p>' : '') +
+      (u.impact ? '<p class="small" style="margin:5px 0 0"><strong class="muted">Possible future impact:</strong> ' + esc(u.impact) + '</p>' : '') +
+    '</section>';
+  }).join("");
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW: SETTINGS & BACKUP
+   ============================================================================ */
+function viewSettings(){
+  let html = pageHead("Settings & Backup", "Appearance, data management and usage instructions.");
+
+  html += '<div class="notice danger" style="margin-bottom:14px">' +
+    '<strong>Your data is stored in this browser on this device. Export backups regularly. Clearing browser data may erase saved progress.</strong>' +
+    '</div>';
+
+  html += '<div class="grid grid-2">';
+
+  html += '<section class="card">' +
+    '<div class="card-head"><h2 class="card-title">Appearance</h2></div>' +
+    '<div class="row">' +
+      '<button class="btn" type="button" data-action="set-theme" data-theme-val="dark">Dark theme</button>' +
+      '<button class="btn" type="button" data-action="set-theme" data-theme-val="light">Light theme</button>' +
+    '</div>' +
+    '<p class="small muted" style="margin:12px 0 0">Current theme: <strong>' + esc(state.settings.theme) + '</strong></p>' +
+    '</section>';
+
+  html += '<section class="card">' +
+    '<div class="card-head"><h2 class="card-title">Backup &amp; restore</h2></div>' +
+    '<div class="stack">' +
+      '<button class="btn primary" type="button" data-action="export-all">⭳ Export all data (JSON)</button>' +
+      '<label class="btn" style="cursor:pointer">⭱ Import backup (JSON)' +
+        '<input type="file" id="importFile" accept="application/json,.json" style="display:none">' +
+      '</label>' +
+      '<button class="btn danger" type="button" data-action="reset-all">Delete all data</button>' +
+    '</div>' +
+    '<p class="small muted" style="margin:12px 0 0">Importing replaces all current data after confirmation. Invalid files are rejected safely.</p>' +
+    '</section>';
+
+  html += '</div>';
+
+  html += '<section class="card" style="margin-top:14px">' +
+    '<div class="card-head"><h2 class="card-title">Storage status</h2></div>' +
+    '<div class="grid grid-4">' +
+      statTile("Missions", String(state.missions.length), "records") +
+      statTile("Research", String(state.research.length), "entries") +
+      statTile("Journal", String(state.journal.length), "entries") +
+      statTile("Reviews", String(state.reviews.length), "saved") +
+    '</div>' +
+    '<p class="small muted" style="margin-top:12px">This app uses <strong>browser localStorage</strong>. It is <em>not</em> cloud synchronisation. The same file opened in a different browser or on a different device will not share data unless you import an exported backup.</p>' +
+    '</section>';
+
+  html += '<section class="card" style="margin-top:14px">' +
+    '<div class="card-head"><h2 class="card-title">How to use this file</h2></div>' +
+    '<ol class="list-plain" style="counter-reset:none">' +
+      '<li><strong>Save the file</strong> as <code class="mono">NEXUS_2035_Project_File.html</code> anywhere on your computer.</li>' +
+      '<li><strong>Open it</strong> by double-clicking — it runs in your browser. No server, no installation, no internet required.</li>' +
+      '<li><strong>Start in My Profile</strong> and set your name, vision, start date, current phase and daily time target.</li>' +
+      '<li><strong>Use Daily Missions</strong> to plan 70–90 minutes a day (adjustable). Mark missions complete as you go.</li>' +
+      '<li><strong>Write a journal entry</strong> at the end of each day. This is what powers weekly, monthly and yearly summaries.</li>' +
+      '<li><strong>Use the Research Notebook</strong> for structured thinking. Label each entry honestly — fact, assumption, hypothesis, unverified idea or open question.</li>' +
+      '<li><strong>Do a weekly review</strong> every week. Monthly and yearly reviews build the long-term picture.</li>' +
+      '<li><strong>Export a JSON backup</strong> regularly and store it somewhere safe (cloud drive, USB, email to yourself).</li>' +
+    '</ol>' +
+    '<div class="notice info" style="margin-top:14px">Progress percentages are always computed from data you actually recorded. The app never invents progress, streak days or achievements.</div>' +
+    '</section>';
+
+  html += '<section class="card" style="margin-top:14px">' +
+    '<div class="card-head"><h2 class="card-title">Keyboard &amp; accessibility</h2></div>' +
+    '<ul class="list-plain">' +
+      '<li>All interactive elements are reachable with <kbd>Tab</kbd> and usable with <kbd>Enter</kbd> / <kbd>Space</kbd>.</li>' +
+      '<li><kbd>Esc</kbd> closes any open dialog.</li>' +
+      '<li>Print a research entry with its Print button — a print-optimised layout is applied automatically.</li>' +
+    '</ul>' +
+    '</section>';
+
+  return html;
+}
+
+/* ============================================================================
+   VIEW MAP
+   ============================================================================ */
+const VIEWS = {
+  dashboard: viewDashboard,
+  profile: viewProfile,
+  pillars: viewPillars,
+  roadmap: viewRoadmap,
+  missions: viewMissions,
+  research: viewResearch,
+  journal: viewJournal,
+  reviews: viewReviews,
+  finance: viewFinance,
+  projects: viewProjects,
+  updates: viewUpdates,
+  settings: viewSettings
+};
+
+/* ============================================================================
+   ACTION HANDLERS
+   ============================================================================ */
+function findMission(id){ return state.missions.find(function(m){ return m.id === id; }); }
+function findResearch(id){ return state.research.find(function(r){ return r.id === id; }); }
+function findJournal(id){ return state.journal.find(function(j){ return j.id === id; }); }
+function findProject(id){ return state.projects.find(function(p){ return p.id === id; }); }
+function findUpdate(id){ return state.updates.find(function(u){ return u.id === id; }); }
+function findRoadmap(id){ return state.roadmap.find(function(p){ return p.id === id; }); }
+function findPillar(key){ return state.pillars.find(function(p){ return p.key === key; }); }
+
+/* ------------------------------------------------------------ mission forms */
+function missionForm(m){
+  m = m || {};
+  return fText("Mission title","title",m.title,"What will you do?",true) +
+    '<div class="fld-row">' +
+      fDate("Date","date",m.date || todayISO()) +
+      fSelect("Category","category",m.category || "Academic", MISSION_CATS) +
+    '</div>' +
+    '<div class="fld-row">' +
+      fSelect("Priority","priority",m.priority || "Medium", PRIORITIES) +
+      fNumber("Estimated duration (min)","estMin",m.estMin,0,600,"e.g. 30") +
+    '</div>' +
+    fNumber("Actual duration (min)","actMin",m.actMin,0,600,"fill in after completing") +
+    fTextarea("Notes","notes",m.notes,3);
+}
+
+function openMissionModal(existing){
+  openModal(existing ? "Edit mission" : "New mission", missionForm(existing), function(data){
+    const title = (data.title || "").trim();
+    if(!title){ toast("A mission needs a title.", "err"); return false; }
+    const now = new Date().toISOString();
+    if(existing){
+      existing.title = title;
+      existing.date = data.date || todayISO();
+      existing.category = data.category || "Other";
+      existing.priority = data.priority || "Medium";
+      existing.estMin = num(data.estMin);
+      existing.actMin = num(data.actMin);
+      existing.notes = data.notes || "";
+    }else{
+      state.missions.push({
+        id: uid(),
+        title: title,
+        date: data.date || todayISO(),
+        category: data.category || "Other",
+        priority: data.priority || "Medium",
+        estMin: num(data.estMin),
+        actMin: num(data.actMin),
+        notes: data.notes || "",
+        done: false,
+        completedAt: null,
+        createdAt: now
+      });
+    }
+    save(); render(); toast(existing ? "Mission updated." : "Mission created.");
+  }, existing ? "Save changes" : "Create mission");
+}
+
+/* ------------------------------------------------------------ research modal */
+function openResearchModal(existing){
+  openModal(existing ? "Edit research entry" : "New research entry", researchForm(existing), function(data){
+    if(!(data.title || "").trim()){ toast("Give the entry a title.", "err"); return false; }
+    saveResearch(data, existing ? existing.id : null);
+  }, existing ? "Save changes" : "Add entry");
+}
+
+function showResearchDetail(id){
+  const r = findResearch(id);
+  if(!r) return;
+  const sections = [
+    ["1. Research question", r.question],
+    ["2. Existing knowledge", r.knowledge],
+    ["3. My thinking and reasoning", r.reasoning],
+    ["4. Hypothesis or possible idea", r.hypothesis],
+    ["5. Challenges and limitations", r.challenges],
+    ["6. Evidence and sources", r.evidence],
+    ["7. Next step", r.nextStep],
+    ["8. Reflection", r.reflection]
+  ];
+  const body = '<div class="research-detail">' +
+    '<div class="row" style="gap:8px;margin-bottom:14px">' +
+      '<span class="chip">' + esc(r.category) + '</span>' + researchTypeChip(r.type) +
+      '<span class="chip">' + esc(fmtDate(r.date)) + '</span>' +
+    '</div>' +
+    sections.map(function(s){
+      return '<h3>' + esc(s[0]) + '</h3><p>' + (s[1] ? esc(s[1]) : '<span class="muted">— not recorded —</span>') + '</p>';
+    }).join("") +
+    '</div>';
+  openModal(r.title, body, function(){ return true; }, "Close");
+  // Replace the submit button with a close-only button
+  const form = document.getElementById("modalForm");
+  if(form){
+    const submit = form.querySelector('button[type="submit"]');
+    if(submit) submit.textContent = "Close";
+  }
+}
+
+function printResearch(id){
+  const r = findResearch(id);
+  if(!r) return;
+  const area = document.getElementById("printArea");
+  function sec(label, val){
+    return '<h3>' + esc(label) + '</h3><p>' + (val ? esc(val) : "— not recorded —") + '</p>';
+  }
+  area.innerHTML = '<div class="print-doc">' +
+    '<h1>' + esc(r.title) + '</h1>' +
+    '<div class="print-meta">' + esc(r.category) + ' · ' + esc(r.type) + ' · ' + esc(fmtDate(r.date)) + ' · NEXUS 2035+ Research Notebook</div>' +
+    sec("1. Research question", r.question) +
+    sec("2. Existing knowledge", r.knowledge) +
+    sec("3. My thinking and reasoning", r.reasoning) +
+    sec("4. Hypothesis or possible idea", r.hypothesis) +
+    sec("5. Challenges and limitations", r.challenges) +
+    sec("6. Evidence and sources", r.evidence) +
+    sec("7. Next step", r.nextStep) +
+    sec("8. Reflection", r.reflection) +
+    '<div class="print-foot">Status label: ' + esc(r.type) + '. This document records personal reasoning and is not a claim of scientific discovery.</div>' +
+    '</div>';
+  document.body.classList.add("printing-mode");
+  window.print();
+  setTimeout(function(){ document.body.classList.remove("printing-mode"); }, 800);
+}
+
+/* ------------------------------------------------------------ journal modal */
+function openJournalModal(existing){
+  openModal(existing ? "Edit journal entry" : "New journal entry", journalForm(existing), function(data){
+    const date = data.date || todayISO();
+    const now = new Date().toISOString();
+    const rec = {
+      id: existing ? existing.id : uid(),
+      date: date,
+      missionsCompleted: num(data.missionsCompleted),
+      learned: data.learned || "",
+      struggled: data.struggled || "",
+      mistakes: data.mistakes || "",
+      timeSpent: num(data.timeSpent),
+      nextPriority: data.nextPriority || "",
+      reflection: data.reflection || "",
+      createdAt: existing ? (existing.createdAt || now) : now
+    };
+    if(existing){
+      const idx = state.journal.findIndex(function(j){ return j.id === existing.id; });
+      if(idx > -1) state.journal[idx] = rec;
+    }else{
+      state.journal.unshift(rec);
+    }
+    save(); render(); toast(existing ? "Journal entry updated." : "Journal entry saved.");
+  }, existing ? "Save changes" : "Save entry");
+}
+
+/* ------------------------------------------------------------ review modal */
+function openReviewModal(type){
+  type = type || ui.reviewType;
+  const schema = REVIEW_SCHEMA[type];
+  const stats = reviewStats(type);
+  const autoNote = '<div class="notice info" style="margin-bottom:14px">' +
+    'Auto-computed for this window: <strong>' + stats.done + '/' + stats.total + '</strong> missions (' + stats.pct + '%), ' +
+    '<strong>' + stats.minutes + '</strong> minutes journalled, <strong>' + stats.research + '</strong> research entries added.' +
+    '</div>';
+  const fields = schema.map(function(f){
+    const pre = f[0] === "missionsCompleted" ? (stats.done + " of " + stats.total + " planned") :
+                f[0] === "missionsMissed" ? (Math.max(0, stats.total - stats.done) + " not completed") : "";
+    return fTextarea(f[1], f[0], pre, 3);
+  }).join("");
+  const body = autoNote + fText("Review period label","period","", "e.g. Week of " + fmtDate(todayISO()), false) + fields;
+
+  openModal("New " + type + " review", body, function(data){
+    const now = new Date().toISOString();
+    const rec = { id: uid(), type: type, date: todayISO(), period: data.period || (cap(type) + " — " + fmtDate(todayISO())), createdAt: now, fields: {} };
+    schema.forEach(function(f){ rec.fields[f[0]] = data[f[0]] || ""; });
+    state.reviews.unshift(rec);
+    save(); render(); toast(cap(type) + " review saved.");
+  }, "Save review");
+}
+
+function showReview(id){
+  const r = state.reviews.find(function(x){ return x.id === id; });
+  if(!r) return;
+  const schema = REVIEW_SCHEMA[r.type] || [];
+  const body = '<p class="small muted">' + esc(fmtDate(r.date)) + ' · ' + esc(cap(r.type)) + '</p>' +
+    schema.map(function(f){
+      const v = (r.fields || {})[f[0]] || "";
+      return '<h3 style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 5px">' + esc(f[1]) + '</h3>' +
+        '<p style="white-space:pre-wrap;margin:0;font-size:14px">' + (v ? esc(v) : '<span class="muted">— not recorded —</span>') + '</p>';
+    }).join("");
+  openModal(r.period || "Review", body, function(){ return true; }, "Close");
+  const form = document.getElementById("modalForm");
+  if(form){
+    const submit = form.querySelector('button[type="submit"]');
+    if(submit) submit.textContent = "Close";
+  }
+}
+
+/* ------------------------------------------------------------ project modal */
+function projectForm(p){
+  p = p || {};
+  return fText("Project title","title",p.title,"",true) +
+    '<div class="fld-row">' +
+      fSelect("Category","category",p.category || "Engineering", ["Engineering","Software","Research","Science","Design","Writing","Other"]) +
+      fSelect("Status","status",p.status || "Planned", ["Planned","In progress","Paused","Complete","Abandoned"]) +
+    '</div>' +
+    '<div class="fld-row">' +
+      fDate("Start date","start",p.start) +
+      fDate("Target completion","target",p.target) +
+    '</div>' +
+    fTextarea("Description","desc",p.desc,3) +
+    fTextarea("Objective","objective",p.objective,2) +
+    fTextarea("Resources","resources",p.resources,2) +
+    fTextarea("Challenges","challenges",p.challenges,2) +
+    fTextarea("Final reflection","reflection",p.reflection,2);
+}
+
+function openProjectModal(existing){
+  openModal(existing ? "Edit project" : "New project", projectForm(existing), function(data){
+    const title = (data.title || "").trim();
+    if(!title){ toast("A project needs a title.", "err"); return false; }
+    const now = new Date().toISOString();
+    if(existing){
+      existing.title = title;
+      existing.category = data.category || "Other";
+      existing.status = data.status || "Planned";
+      existing.start = data.start || "";
+      existing.target = data.target || "";
+      existing.desc = data.desc || "";
+      existing.objective = data.objective || "";
+      existing.resources = data.resources || "";
+      existing.challenges = data.challenges || "";
+      existing.reflection = data.reflection || "";
+    }else{
+      state.projects.push({
+        id: uid(),
+        title: title,
+        category: data.category || "Other",
+        status: data.status || "Planned",
+        start: data.start || "",
+        target: data.target || "",
+        desc: data.desc || "",
+        objective: data.objective || "",
+        resources: data.resources || "",
+        challenges: data.challenges || "",
+        reflection: data.reflection || "",
+        milestones: [],
+        createdAt: now
+      });
+    }
+    save(); render(); toast(existing ? "Project updated." : "Project created.");
+  }, existing ? "Save changes" : "Create project");
+}
+
+/* ------------------------------------------------------------ update modal */
+function updateForm(u){
+  u = u || {};
+  return fText("Headline","headline",u.headline,"What happened?",true) +
+    '<div class="fld-row">' +
+      fSelect("Category","category",u.category || UPDATE_CATEGORIES[0], UPDATE_CATEGORIES) +
+      fDate("Date","date",u.date || todayISO()) +
+    '</div>' +
+    '<div class="fld-row">' +
+      fText("Source","source",u.source,"Publication or organisation") +
+      fText("Source URL","url",u.url,"https://…") +
+    '</div>' +
+    fTextarea("Summary","summary",u.summary,3) +
+    fTextarea("Why it matters","why",u.why,2) +
+    fTextarea("Possible future impact","impact",u.impact,2);
+}
+
+function openUpdateModal(existing){
+  openModal(existing ? "Edit update" : "Log a technology update", updateForm(existing), function(data){
+    const headline = (data.headline || "").trim();
+    if(!headline){ toast("An update needs a headline.", "err"); return false; }
+    let url = (data.url || "").trim();
+    if(url && !/^https?:\/\//i.test(url)){
+      toast("Source URL should start with http:// or https://", "err");
+      return false;
+    }
+    const now = new Date().toISOString();
+    if(existing){
+      existing.headline = headline;
+      existing.category = data.category || "Other";
+      existing.date = data.date || todayISO();
+      existing.source = data.source || "";
+      existing.url = url;
+      existing.summary = data.summary || "";
+      existing.why = data.why || "";
+      existing.impact = data.impact || "";
+    }else{
+      state.updates.unshift({
+        id: uid(),
+        headline: headline,
+        category: data.category || "Other",
+        date: data.date || todayISO(),
+        source: data.source || "",
+        url: url,
+        summary: data.summary || "",
+        why: data.why || "",
+        impact: data.impact || "",
+        createdAt: now
+      });
+    }
+    save(); render(); toast(existing ? "Update saved." : "Update logged.");
+  }, existing ? "Save changes" : "Log update");
+}
+
+/* ------------------------------------------------------------ data helpers */
+function exportAll(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "NEXUS_2035_backup_" + todayISO() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+  toast("Backup exported.");
+}
+
+function exportResearch(){
+  const blob = new Blob([JSON.stringify(state.research, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "NEXUS_2035_research_" + todayISO() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+  toast("Research entries exported.");
+}
+
+function exportJournal(){
+  const blob = new Blob([JSON.stringify(state.journal, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "NEXUS_2035_journal_" + todayISO() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+  toast("Journal entries exported.");
+}
+
+function importFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    let parsed;
+    try{
+      parsed = JSON.parse(String(reader.result));
+    }catch(err){
+      toast("Import failed: the file is not valid JSON.", "err");
+      return;
+    }
+    if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)){
+      toast("Import failed: unrecognised file structure.", "err");
+      return;
+    }
+    const hasCore = Array.isArray(parsed.missions) || Array.isArray(parsed.research) ||
+                    Array.isArray(parsed.journal) || Array.isArray(parsed.pillars) ||
+                    Array.isArray(parsed.roadmap) || Array.isArray(parsed.projects);
+    if(!hasCore){
+      toast("Import failed: this does not look like a NEXUS 2035+ backup.", "err");
+      return;
+    }
+    if(!window.confirm("Import this backup? It will REPLACE all current data. This cannot be undone.")) return;
+    try{
+      state = migrate(parsed);
+      save();
+      render();
+      toast("Backup imported successfully.");
+    }catch(err){
+      console.error(err);
+      toast("Import failed while applying data.", "err");
+    }
+  };
+  reader.onerror = function(){ toast("Could not read the file.", "err"); };
+  reader.readAsText(file);
+}
+
+function resetAll(){
+  if(!window.confirm("Delete ALL data and restore the starter state? This cannot be undone. Export a backup first if unsure.")) return;
+  if(!window.confirm("Final confirmation: permanently delete all missions, research, journal entries and reviews?")) return;
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(err){ /* ignore */ }
+  state = seedState();
+  save();
+  go("dashboard");
+  toast("All data deleted. Fresh start.");
+}
+
+/* ============================================================================
+   GLOBAL EVENT DELEGATION
+   ============================================================================ */
+document.addEventListener("click", function(ev){
+  const btn = ev.target.closest("[data-action]");
+  if(!btn) return;
+  const action = btn.getAttribute("data-action");
+  const id = btn.getAttribute("data-id");
+
+  switch(action){
+    case "nav":
+      ev.preventDefault();
+      go(btn.getAttribute("data-view"));
+      break;
+
+    case "toggle-nav":
+      document.body.classList.toggle("nav-open");
+      break;
+
+    case "toggle-theme":
+      state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+      save(); render();
+      break;
+
+    case "set-theme":
+      state.settings.theme = btn.getAttribute("data-theme-val") === "light" ? "light" : "dark";
+      save(); render();
+      break;
+
+    case "modal-close":
+      closeModal();
+      break;
+
+    /* ---------------- profile ---------------- */
+    case "profile-save": {
+      const name = document.getElementById("pf-name");
+      const tag = document.getElementById("pf-tagline");
+      const vision = document.getElementById("pf-vision");
+      const start = document.getElementById("pf-start");
+      const target = document.getElementById("pf-target");
+      const phase = document.getElementById("pf-phase");
+      if(name) state.profile.name = name.value.trim();
+      if(tag) state.profile.tagline = tag.value.trim() || "Building the foundations of a new civilization.";
+      if(vision) state.profile.vision = vision.value.trim();
+      if(start) state.profile.startDate = start.value || todayISO();
+      if(target) state.profile.dailyTarget = clamp(num(target.value), 0, 600);
+      if(phase) state.profile.phase = phase.value;
+      save(); render(); toast("Profile saved.");
+      break;
+    }
+
+    /* ---------------- pillars ---------------- */
+    case "pillar-ms-add": {
+      const key = btn.getAttribute("data-pillar");
+      const p = findPillar(key);
+      const input = document.getElementById("ms-" + key);
+      if(!p || !input) break;
+      const text = input.value.trim();
+      if(!text){ toast("Type a milestone first.", "err"); break; }
+      p.milestones.push({ id: uid(), text: text, done: false });
+      save(); render(); toast("Milestone added.");
+      break;
+    }
+    case "pillar-ms-del": {
+      const key = btn.getAttribute("data-pillar");
+      const p = findPillar(key);
+      if(!p) break;
+      p.milestones = p.milestones.filter(function(m){ return m.id !== id; });
+      save(); render();
+      break;
+    }
+
+    /* ---------------- roadmap ---------------- */
+    case "roadmap-add-item": {
+      const ph = findRoadmap(id);
+      const input = document.getElementById("rm-" + id);
+      if(!ph || !input) break;
+      const text = input.value.trim();
+      if(!text){ toast("Type an item first.", "err"); break; }
+      ph.items.push({ id: uid(), text: text, done: false });
+      save(); render();
+      break;
+    }
+    case "roadmap-del-item": {
+      const ph = findRoadmap(btn.getAttribute("data-phase"));
+      if(!ph) break;
+      ph.items = ph.items.filter(function(i){ return i.id !== id; });
+      save(); render();
+      break;
+    }
+    case "roadmap-add-phase": {
+      openModal("Add roadmap phase", 
+        fText("Phase label","phase","","e.g. Phase 6",true) +
+        fText("Title","title","","Phase title",true) +
+        fText("Period","period","","e.g. 2042–2048") +
+        fTextarea("Notes","notes","",2),
+        function(data){
+          if(!(data.title || "").trim()){ toast("A phase needs a title.", "err"); return false; }
+          state.roadmap.push({
+            id: uid(),
+            phase: (data.phase || "Phase " + (state.roadmap.length + 1)).trim(),
+            title: data.title.trim(),
+            period: data.period || "",
+            notes: data.notes || "",
+            items: []
+          });
+          save(); render(); toast("Phase added.");
+        }, "Add phase");
+      break;
+    }
+    case "roadmap-del-phase": {
+      if(!window.confirm("Delete this entire phase and all of its items?")) break;
+      state.roadmap = state.roadmap.filter(function(p){ return p.id !== id; });
+      save(); render();
+      break;
+    }
+
+    /* ---------------- missions ---------------- */
+    case "mission-new":
+      openMissionModal(null);
+      break;
+    case "mission-edit": {
+      const m = findMission(id);
+      if(m) openMissionModal(m);
+      break;
+    }
+    case "mission-delete": {
+      if(!window.confirm("Delete this mission?")) break;
+      state.missions = state.missions.filter(function(m){ return m.id !== id; });
+      save(); render(); toast("Mission deleted.");
+      break;
+    }
+    case "mission-toggle": {
+      const m = findMission(id);
+      if(!m) break;
+      m.done = !m.done;
+      m.completedAt = m.done ? new Date().toISOString() : null;
+      save(); render();
+      break;
+    }
+    case "mission-clear-filters":
+      ui.missionFilter = { from:"", to:"", category:"all", status:"all", q:"" };
+      render();
+      break;
+
+    /* ---------------- research ---------------- */
+    case "research-new":
+      openResearchModal(null);
+      break;
+    case "research-edit": {
+      const r = findResearch(id);
+      if(r) openResearchModal(r);
+      break;
+    }
+    case "research-view":
+      showResearchDetail(id);
+      break;
+    case "research-print":
+      printResearch(id);
+      break;
+    case "research-delete": {
+      if(!window.confirm("Delete this research entry permanently?")) break;
+      state.research = state.research.filter(function(r){ return r.id !== id; });
+      save(); render(); toast("Research entry deleted.");
+      break;
+    }
+    case "research-export":
+      exportResearch();
+      break;
+
+    /* ---------------- journal ---------------- */
+    case "journal-new":
+      openJournalModal(null);
+      break;
+    case "journal-edit": {
+      const j = findJournal(id);
+      if(j) openJournalModal(j);
+      break;
+    }
+    case "journal-delete": {
+      if(!window.confirm("Delete this journal entry?")) break;
+      state.journal = state.journal.filter(function(j){ return j.id !== id; });
+      save(); render(); toast("Journal entry deleted.");
+      break;
+    }
+    case "journal-export":
+      exportJournal();
+      break;
+
+    /* ---------------- reviews ---------------- */
+    case "review-switch":
+      ui.reviewType = btn.getAttribute("data-type") || "weekly";
+      render();
+      break;
+    case "review-new":
+      openReviewModal(ui.reviewType);
+      break;
+    case "review-view":
+      showReview(id);
+      break;
+    case "review-delete": {
+      if(!window.confirm("Delete this review?")) break;
+      state.reviews = state.reviews.filter(function(r){ return r.id !== id; });
+      save(); render(); toast("Review deleted.");
+      break;
+    }
+
+    /* ---------------- finance ---------------- */
+    case "finance-add": {
+      const key = btn.getAttribute("data-list");
+      const input = document.getElementById("fin-" + key);
+      if(!input || !state.finance[key]) break;
+      const text = input.value.trim();
+      if(!text){ toast("Type something first.", "err"); break; }
+      state.finance[key].push({ id: uid(), text: text });
+      save(); render();
+      break;
+    }
+    case "finance-del": {
+      const key = btn.getAttribute("data-list");
+      const idx = parseInt(btn.getAttribute("data-index"), 10);
+      if(!state.finance[key] || isNaN(idx)) break;
+      state.finance[key].splice(idx, 1);
+      save(); render();
+      break;
+    }
+
+    /* ---------------- projects ---------------- */
+    case "project-new":
+      openProjectModal(null);
+      break;
+    case "project-edit": {
+      const p = findProject(id);
+      if(p) openProjectModal(p);
+      break;
+    }
+    case "project-delete": {
+      if(!window.confirm("Delete this project and all its milestones?")) break;
+      state.projects = state.projects.filter(function(p){ return p.id !== id; });
+      save(); render(); toast("Project deleted.");
+      break;
+    }
+    case "project-ms-add": {
+      const p = findProject(id);
+      const input = document.getElementById("pms-" + id);
+      if(!p || !input) break;
+      const text = input.value.trim();
+      if(!text){ toast("Type a milestone first.", "err"); break; }
+      p.milestones = p.milestones || [];
+      p.milestones.push({ id: uid(), text: text, done: false });
+      save(); render();
+      break;
+    }
+    case "project-ms-del": {
+      const p = findProject(btn.getAttribute("data-project"));
+      if(!p) break;
+      p.milestones = (p.milestones || []).filter(function(m){ return m.id !== id; });
+      save(); render();
+      break;
+    }
+
+    /* ---------------- updates ---------------- */
+    case "update-new":
+      openUpdateModal(null);
+      break;
+    case "update-edit": {
+      const u = findUpdate(id);
+      if(u) openUpdateModal(u);
+      break;
+    }
+    case "update-delete": {
+      if(!window.confirm("Delete this update?")) break;
+      state.updates = state.updates.filter(function(u){ return u.id !== id; });
+      save(); render(); toast("Update deleted.");
+      break;
+    }
+
+    /* ---------------- data ---------------- */
+    case "export-all":
+      exportAll();
+      break;
+    case "reset-all":
+      resetAll();
+      break;
+
+    default:
+      break;
+  }
+});
+
+/* ---------------------------------------------------------- change handlers */
+document.addEventListener("change", function(ev){
+  const el = ev.target;
+
+  /* filters */
+  const filterAttr = el.getAttribute && el.getAttribute("data-filter");
+  if(filterAttr){
+    const key = el.getAttribute("data-key");
+    if(ui[filterAttr + "Filter"]) ui[filterAttr + "Filter"][key] = el.value;
+    render();
+    return;
+  }
+
+  /* import file */
+  if(el.id === "importFile"){
+    importFile(el.files && el.files[0]);
+    el.value = "";
+    return;
+  }
+
+  /* checkbox: missions */
+  const changeAttr = el.getAttribute && el.getAttribute("data-change");
+  if(changeAttr){
+    const id = el.getAttribute("data-id");
+    if(changeAttr === "mission-done"){
+      const m = findMission(id);
+      if(m){
+        m.done = el.checked;
+        m.completedAt = el.checked ? new Date().toISOString() : null;
+        save(); render();
+      }
+      return;
+    }
+    if(changeAttr === "pillar-ms"){
+      const p = findPillar(el.getAttribute("data-pillar"));
+      if(p){
+        const ms = p.milestones.find(function(x){ return x.id === id; });
+        if(ms){ ms.done = el.checked; save(); render(); }
+      }
+      return;
+    }
+    if(changeAttr === "roadmap-item"){
+      const ph = findRoadmap(el.getAttribute("data-phase"));
+      if(ph){
+        const it = ph.items.find(function(x){ return x.id === id; });
+        if(it){ it.done = el.checked; save(); render(); }
+      }
+      return;
+    }
+    if(changeAttr === "project-ms"){
+      const p = findProject(el.getAttribute("data-project"));
+      if(p){
+        const ms = (p.milestones || []).find(function(x){ return x.id === id; });
+        if(ms){ ms.done = el.checked; save(); render(); }
+      }
+      return;
+    }
+  }
+
+  /* textareas: pillars */
+  const notePillar = el.getAttribute && el.getAttribute("data-note-pillar");
+  if(notePillar){
+    const p = findPillar(notePillar);
+    if(p){ p.notes = el.value; save(); toast("Pillar notes saved."); }
+    return;
+  }
+
+  /* textareas: roadmap */
+  const noteRoadmap = el.getAttribute && el.getAttribute("data-note-roadmap");
+  if(noteRoadmap){
+    const ph = findRoadmap(noteRoadmap);
+    if(ph){ ph.notes = el.value; save(); toast("Phase notes saved."); }
+    return;
+  }
+
+  /* textarea: finance */
+  if(el.getAttribute && el.getAttribute("data-note-finance") !== null && el.hasAttribute("data-note-finance")){
+    state.finance.notes = el.value;
+    save(); toast("Finance notes saved.");
+    return;
+  }
+});
+
+/* ----------------------------------------------------------- input handlers */
+let searchTimer = null;
+document.addEventListener("input", function(ev){
+  const el = ev.target;
+  const which = el.getAttribute && el.getAttribute("data-search");
+  if(!which) return;
+  if(ui[which + "Filter"]) ui[which + "Filter"].q = el.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(function(){
+    const box = document.getElementById(which + "List");
+    if(!box) return;
+    if(which === "mission") box.innerHTML = missionListHTML();
+    else if(which === "research") box.innerHTML = researchListHTML();
+    else if(which === "journal") box.innerHTML = journalListHTML();
+  }, 160);
+});
+
+/* ------------------------------------------------------------ scrim / nav */
+document.getElementById("scrim").addEventListener("click", function(){
+  document.body.classList.remove("nav-open");
+});
+
+/* ============================================================================
+   BOOT
+   ============================================================================ */
+state = load();
+save();          /* ensure a record exists on first run */
+render();
+
+/* Warn before leaving with unsaved form data inside a modal */
+window.addEventListener("beforeunload", function(ev){
+  if(modalOpen){
+    ev.preventDefault();
+    ev.returnValue = "";
+    return "";
+  }
+  return undefined;
+});
+</script>
+</body>
+</html>
